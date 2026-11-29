@@ -1,0 +1,42 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Project setup
+        run: |
+          npm init -y
+          npm i --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/local-notifications@7 @capacitor-community/background-geolocation
+          npx cap init "Hunter System" com.hunter.system --web-dir=www
+          mkdir -p www
+          cp index.html www/index.html
+          npx cap add android
+      - name: Permissions
+        run: |
+          python3 - <<'PY'
+          p='android/app/src/main/AndroidManifest.xml'
+          names=['CAMERA','ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION','ACCESS_BACKGROUND_LOCATION','FOREGROUND_SERVICE','FOREGROUND_SERVICE_LOCATION','POST_NOTIFICATIONS','SCHEDULE_EXACT_ALARM','RECEIVE_BOOT_COMPLETED']
+          x=''.join('<uses-permission android:name="android.permission.%s"/>\n' % n for n in names)
+          s=open(p).read()
+          s=s.replace('<application',x+'<application',1)
+          open(p,'w').write(s)
+          PY
+      - name: Build APK
+        run: |
+          npx cap sync android
+          cd android
+          chmod +x ./gradlew
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hunter-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
