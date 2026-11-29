@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#050914">
+<title>Hunter System</title>
+<style>
+:root{--bg:#050914;--pn:rgba(8,18,48,.8);--ln:#24459c;--ac:#43a8ff;--tx:#d3e4ff;--mu:#7089b8;--vi:#8b5cf6;--rd:#ff5d7a;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(ellipse at 50% -10%,#10265f 0,#050914 60%) fixed;padding:env(safe-area-inset-top,0px) 0 calc(70px + env(safe-area-inset-bottom,0px))}
+#app{max-width:520px;margin:0 auto;padding:14px}
+.w{border:1px solid var(--ln);background:var(--pn);border-radius:4px;margin-bottom:14px;box-shadow:0 0 16px rgba(52,110,255,.22),inset 0 0 18px rgba(52,110,255,.08)}
+.w.m{border-color:var(--vi);box-shadow:0 0 18px rgba(139,92,246,.45)}
+.w.pen{border-color:var(--rd);box-shadow:0 0 18px rgba(255,93,122,.45)}
+.t{padding:9px 12px;color:var(--ac);font-weight:700;letter-spacing:.06em;text-shadow:0 0 8px var(--ac);border-bottom:1px solid var(--ln);display:flex;justify-content:space-between;gap:8px}
+.t em{font-style:normal;color:var(--mu);text-shadow:none;font-weight:600}
+.r{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid rgba(36,69,156,.45)}
+.r:last-child{border-bottom:0}
+.c{width:24px;height:24px;flex:none;border:2px solid var(--ac);background:none;border-radius:3px;color:#04101f;font-weight:900;cursor:pointer;padding:0;line-height:1}
+.c.on{background:var(--ac);box-shadow:0 0 10px var(--ac)}
+.n{flex:1;min-width:0}
+.n small{display:block;color:var(--mu);font-size:12px}
+.n.d span{text-decoration:line-through;color:var(--mu)}
+.tm{font-variant-numeric:tabular-nums;color:var(--ac);font-weight:700;width:46px;flex:none}
+.x{background:none;border:0;color:var(--mu);font-size:20px;padding:2px 8px;cursor:pointer}
+.add{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--ln)}
+.em{padding:14px 12px;color:var(--mu)}
+input{flex:1;min-width:0;padding:10px;background:#04102b;color:var(--tx);border:1px solid var(--ln);border-radius:3px;font:inherit}
+input[type=time]{flex:none;width:112px}
+.b{padding:10px 14px;background:var(--ac);color:#04101f;border:0;border-radius:3px;font:inherit;font-weight:700;cursor:pointer}
+.b.dg{background:none;border:1px solid var(--rd);color:var(--rd)}
+.bar{height:10px;background:#0b1c4a;border:1px solid var(--ln);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#2a6bff,#8b5cf6);box-shadow:0 0 10px #4b7bff;transition:width .4s}
+.hd{display:flex;gap:14px;align-items:center;padding:14px}
+.rk{width:62px;height:62px;flex:none;display:grid;place-items:center;font-size:32px;font-weight:900;border:2px solid;border-radius:4px}
+.nm{font-weight:700;font-size:18px}
+.sm{color:var(--mu);font-size:13px;margin:2px 0 8px}
+.clr{color:#7dffb2;text-shadow:0 0 8px #3dff8a;font-weight:700;font-size:13px;margin-top:6px}
+.st{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--ln)}
+.st div{background:#07112b;padding:12px}
+.st b{display:block;font-size:22px}
+.st span{color:var(--mu);font-size:12.5px}
+.ch{display:flex;gap:8px;align-items:flex-end;height:80px;padding:12px}
+.ch div{flex:1;background:#0b1c4a;border-radius:2px;position:relative;height:100%}
+.ch i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(0deg,#2a6bff,#8b5cf6);border-radius:2px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#050c20;border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;padding:14px 4px;background:none;border:0;color:var(--mu);font:inherit;font-weight:600;cursor:pointer}
+nav button.on{color:var(--ac);text-shadow:0 0 8px var(--ac);box-shadow:inset 0 2px 0 var(--ac)}
+#ov{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(2,6,20,.82);padding:24px}
+#ov.on{display:flex}
+#ov .box{width:100%;max-width:380px;border:2px solid var(--ac);background:#06123a;padding:24px 18px;text-align:center;box-shadow:0 0 34px var(--ac),inset 0 0 30px rgba(67,168,255,.2);animation:pop .35s ease-out}
+#ov .box.bad{border-color:var(--rd);box-shadow:0 0 34px var(--rd)}
+#ov h3{margin:0 0 10px;color:var(--ac);letter-spacing:.12em;text-shadow:0 0 10px var(--ac)}
+#ov .bad h3{color:var(--rd);text-shadow:0 0 10px var(--rd)}
+#ov p{margin:0 0 6px;font-size:17px}
+#ov small{color:var(--mu)}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+.big{font-size:52px;font-weight:900;text-align:center;color:var(--ac);text-shadow:0 0 14px var(--ac);margin:6px 0}
+video{width:100%;border-radius:3px;background:#000;display:block;margin-bottom:8px}
+.lb{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid rgba(36,69,156,.45)}
+.lb input{flex:none;width:90px}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="ov"></div>
+<nav>
+<button data-t="q">Quests</button>
+<button data-t="r">Routine</button>
+<button data-t="t">Train</button>
+<button data-t="s">Status</button>
+</nav>
+<script>
+(function(){
+var K='hunter_v1';
+function $(i){return document.getElementById(i)}
+function pad(n){return('0'+n).slice(-2)}
+function ds(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function bk(n){var d=new Date();d.setDate(d.getDate()-n);return ds(d)}
+var T=bk(0),tab='q';
+var RC={E:'#8a97b3',D:'#4ade80',C:'#43a8ff',B:'#a78bfa',A:'#fb923c',S:'#ff5d7a'};
+var DH=[{id:'run',n:'Running'},{id:'wake',n:'Subah jaldi uthna'},{id:'water',n:'3 litre paani'},{id:'work',n:'2 ghante deep work / padhai'},{id:'food',n:'Junk food nahi'},{id:'sleep',n:'Raat 11 baje tak sona'},{id:'plan',n:'Kal ka plan likhna'}];
+var DR=[{id:'r1',t:'05:30',n:'Uthna + paani'},{id:'r2',t:'06:00',n:'Running'},{id:'r3',t:'07:30',n:'Nahana + nashta'},{id:'r4',t:'09:00',n:'Deep work'},{id:'r5',t:'13:00',n:'Lunch + aaram'},{id:'r6',t:'17:00',n:'Skill / padhai'},{id:'r7',t:'21:00',n:'Kal ka plan'},{id:'r8',t:'22:30',n:'Sona'}];
+var S=null;
+try{S=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
+if(!S||!S.habits)S={name:'Hunter',habits:DH,routine:DR,log:{},tasks:{},pen:{},chk:bk(1),lvl:1,msg:'[SYSTEM] Player register ho gaya. Aaj ki daily quest shuru karo.'};
+if(!S.v2){S.v2=1;S.act=S.act||{};S.goal=S.goal||{km:3,sq:50};if(!S.habits.some(function(q){return q.id==='squat'}))S.habits.push({id:'squat',n:'Squats'})}
+if(!S.wake)S.wake={on:false,t:'05:30',rem:false};
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function G(d){return S.log[d]||{h:[],r:[]}}
+function W(d){if(!S.log[d])S.log[d]={h:[],r:[]};return S.log[d]}
+function tog(a,id){var i=a.indexOf(id);if(i>=0)a.splice(i,1);else a.push(id)}
+function hp(d){var g=G(d),n=S.habits.filter(function(q){return g.h.indexOf(q.id)>=0}).length;return S.habits.length?n/S.habits.length:0}
+function ok(d){return S.habits.length>0&&hp(d)>=0.7}
+function dayStreak(){var n=0,i=ok(T)?0:1;while(i<400&&ok(bk(i))){n++;i++}return n}
+function hStreak(id){var n=0,i=G(T).h.indexOf(id)>=0?0:1;while(i<400&&G(bk(i)).h.indexOf(id)>=0){n++;i++}return n}
+function xp(){var t=0,d;for(d in S.log)t+=S.log[d].h.length*10+S.log[d].r.length*5;
+ for(d in S.tasks)t+=S.tasks[d].filter(function(k){return k.d}).length*15;
+ t-=Object.keys(S.pen).length*30;return Math.max(0,t)}
+function lv(x){var l=1;while(x>=50*l*l)l++;return l}
+function rk(l){return l<5?'E':l<10?'D':l<18?'C':l<28?'B':l<40?'A':'S'}
+function penalty(){
+ var days=[],n,d;
+ for(n=1;n<=30;n++){d=bk(n);if(d<=S.chk)break;days.push(d)}
+ days.reverse().forEach(function(d){if(hp(d)<0.5){S.pen[d]=1;S.msg='PENALTY: '+d+' ko quest adhoori rahi. -30 XP. Aaj wapas aao.';sys('PENALTY',[d+' ko quest adhoori rahi','-30 XP'],true)}});
+ S.chk=bk(1);save()
+}
+function h(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function win(title,right){var w=h('section','w'),t=h('div','t');t.appendChild(h('span','',title));if(right)t.appendChild(h('em','',right));w.appendChild(t);return w}
+function row(done,label,sub,onTog,onDel,pre){
+ var r=h('div','r'),b=h('button','c'+(done?' on':''),done?'✓':'');
+ b.onclick=onTog;b.setAttribute('aria-label',label);r.appendChild(b);
+ if(pre)r.appendChild(pre);
+ var n=h('div','n'+(done?' d':'')),a=h('span','',label);n.appendChild(a);
+ if(sub)n.appendChild(h('small','',sub));r.appendChild(n);
+ if(onDel){var x=h('button','x','×');x.setAttribute('aria-label','Hatao');x.onclick=onDel;r.appendChild(x)}
+ return r}
+function addBox(ph,cb,withTime){
+ var d=h('div','add'),ti=null,i=h('input');
+ i.type='text';i.placeholder=ph;i.maxLength=50;
+ if(withTime){ti=h('input');ti.type='time';ti.value='06:00';d.appendChild(ti)}
+ d.appendChild(i);
+ var b=h('button','b','Add');
+ function go(){var v=i.value.trim();if(!v)return;cb(v,ti?ti.value:'')}
+ b.onclick=go;i.onkeydown=function(e){if(e.key==='Enter')go()};
+ d.appendChild(b);return d}
+var CP=(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())?Capacitor.Plugins:null;
+function LN(){return CP&&CP.LocalNotifications}
+var BG=CP&&CP.BackgroundGeolocation;
+async function syncAlarms(){
+ var n=LN();if(!n)return false;
+ try{
+  var pm=await n.requestPermissions();
+  if(pm.display!=='granted'){sys('PERMISSION',['Notification permission do, tabhi alarm bajega.'],true);return false}
+  try{var ex=await n.checkExactNotificationSetting();if(ex.exact_alarm!=='granted')await n.changeExactNotificationSetting()}catch(e){}
+  var pd=await n.getPending();
+  if(pd.notifications.length)await n.cancel({notifications:pd.notifications.map(function(x){return{id:x.id}})});
+  await n.createChannel({id:'wake',name:'Wake alarm',description:'Uthne aur routine ke alarm',importance:5,visibility:1,vibration:true});
+  var list=[],p;
+  if(S.wake.on){p=S.wake.t.split(':');list.push({id:1,title:'[ SYSTEM ] Uthne ka time',body:'Hunter, uth jao. Aaj ki daily quest shuru karo.',channelId:'wake',schedule:{on:{hour:+p[0],minute:+p[1]},allowWhileIdle:true}})}
+  if(S.wake.rem)S.routine.forEach(function(q,i){var z=q.t.split(':');list.push({id:100+i,title:'[ SYSTEM ] '+q.n,body:q.t+' ka routine block',channelId:'wake',schedule:{on:{hour:+z[0],minute:+z[1]},allowWhileIdle:true}})});
+  if(list.length)await n.schedule({notifications:list});
+  return true
+ }catch(e){sys('ALARM ERROR',['Alarm set nahi ho paya.'],true);return false}
+}
+var V='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',CN='hunter-ai-v1';
+var PACK=[V+'/vision_bundle.mjs',V+'/wasm/vision_wasm_internal.js',V+'/wasm/vision_wasm_internal.wasm','https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'];
+var pk={st:'',busy:false};
+function updPk(){var e=$('pk');if(e)e.textContent=pk.st}
+async function packReady(){try{var c=await caches.open(CN);for(var i=0;i<PACK.length;i++){if(!await c.match(PACK[i]))return false}return true}catch(e){return false}}
+async function getPack(){
+ if(pk.busy)return;pk.busy=true;
+ try{
+  var c=await caches.open(CN);
+  for(var i=0;i<PACK.length;i++){
+   if(await c.match(PACK[i]))continue;
+   pk.st='AI pack download ho raha hai: '+(i+1)+'/'+PACK.length;updPk();
+   var r=await fetch(PACK[i]);if(!r.ok)throw 0;await c.put(PACK[i],r)}
+  pk.st='AI pack ready (offline chalega)'
+ }catch(e){pk.st='AI pack download nahi hua. Internet check karo.'}
+ pk.busy=false;updPk()}
+async function blobOf(u,type){var r=await (await caches.open(CN)).match(u);if(!r)throw 0;return URL.createObjectURL(new Blob([await r.blob()],{type:type}))}
+var Q=[],showing=false;
+function sys(title,lines,bad){Q.push([title,lines,bad]);if(!showing)nextSys()}
+function nextSys(){
+ var o=$('ov'),it=Q.shift();
+ if(!it){showing=false;o.className='';return}
+ showing=true;o.innerHTML='';
+ var b=h('div','box'+(it[2]?' bad':''));
+ b.appendChild(h('h3','','[ '+it[0]+' ]'));
+ it[1].forEach(function(t){b.appendChild(h('p','',t))});
+ b.appendChild(h('small','','tap karke band karo'));
+ o.appendChild(b);o.className='on';
+ try{if(navigator.vibrate)navigator.vibrate(it[2]?[80,60,80]:50)}catch(e){}
+ clearTimeout(sys.t);sys.t=setTimeout(nextSys,3000)
+}
+function act(){if(!S.act[T])S.act[T]={km:0,sq:0};return S.act[T]}
+function auto(id,name){var g=W(T);if(g.h.indexOf(id)<0&&S.habits.some(function(q){return q.id===id})){g.h.push(id);save();render();sys('QUEST COMPLETE',[name,'+10 XP'])}}
+var run={on:false,w:null,last:null,km:0,t0:0,sec:0,iv:null,lock:null};
+function hav(a,b){var r=Math.PI/180,dl=(b.latitude-a.latitude)*r,dn=(b.longitude-a.longitude)*r,q=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a.latitude*r)*Math.cos(b.latitude*r)*Math.sin(dn/2)*Math.sin(dn/2);return 2*6371*Math.asin(Math.sqrt(q))}
+function updRun(){
+ var e=$('rkm');if(!e)return;e.textContent=run.km.toFixed(2)+' km';
+ var sec=run.on?(Date.now()-run.t0)/1000:run.sec,pc='--';
+ if(run.km>0.05){var pk=sec/60/run.km;pc=Math.floor(pk)+':'+pad(Math.floor((pk%1)*60))}
+ var i=$('rinf');if(i)i.textContent='Time '+pad(Math.floor(sec/60))+':'+pad(Math.floor(sec%60))+'  |  Pace '+pc+' /km  |  Aaj '+act().km.toFixed(2)+'/'+S.goal.km+' km'}
+function fix(c){
+ if(c.accuracy>30)return;
+ if(run.last){var d=hav(run.last,c);if(d<0.004)return;if(d<0.3){run.km+=d;act().km+=d;save();updRun();if(act().km>=S.goal.km)auto('run','Running')}}
+ run.last={latitude:c.latitude,longitude:c.longitude}}
+async function startRun(){
+ run.on=true;run.km=0;run.last=null;run.t0=Date.now();run.sec=0;run.id=null;run.w=null;
+ try{
+  if(BG){run.id=await BG.addWatcher({backgroundTitle:'Hunter System',backgroundMessage:'Run track ho raha hai',requestPermissions:true,stale:false,distanceFilter:5},function(loc,err){
+   if(err){if(err.code==='NOT_AUTHORIZED')sys('GPS ERROR',['Location permission "Hamesha allow" karo.'],true);return}
+   if(loc)fix(loc)})}
+  else if(navigator.geolocation){run.w=navigator.geolocation.watchPosition(function(p){fix(p.coords)},function(){sys('GPS ERROR',['Location permission do aur GPS on karo.'],true);stopRun()},{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+   try{navigator.wakeLock.request('screen').then(function(l){run.lock=l}).catch(function(){})}catch(e){}}
+  else{run.on=false;sys('ERROR',['GPS available nahi hai.'],true);return}
+ }catch(e){run.on=false;sys('GPS ERROR',['GPS shuru nahi hua.'],true);render();return}
+ run.iv=setInterval(updRun,1000);render()}
+function stopRun(){
+ try{if(run.id!=null&&BG)BG.removeWatcher({id:run.id})}catch(e){}
+ run.id=null;
+ if(run.w!=null){navigator.geolocation.clearWatch(run.w);run.w=null}
+ clearInterval(run.iv);run.sec=(Date.now()-run.t0)/1000;run.on=false;
+ try{if(run.lock)run.lock.release()}catch(e){}
+ render()}
+var cam={on:false,pl:null,st:null,raf:0,state:'up',ang:180,lt:-1,msg:''};
+var vid=document.createElement('video');vid.setAttribute('playsinline','');vid.muted=true;vid.style.transform='scaleX(-1)';
+function angle(a,b,c){var r=Math.atan2(c.y-b.y,c.x-b.x)-Math.atan2(a.y-b.y,a.x-b.x),d=Math.abs(r*180/Math.PI);return d>180?360-d:d}
+function updSq(){var a=$('sqn');if(a)a.textContent=act().sq+' / '+S.goal.sq;var m=$('sqm');if(m)m.textContent=cam.msg||'Camera band hai. Manual +1/-1 bhi use kar sakte ho.'}
+async function startCam(){
+ try{
+  if(!cam.pl){
+   cam.msg='Model load ho raha hai...';updSq();
+   if(!await packReady()){if(!navigator.onLine)throw 0;await getPack();if(!await packReady())throw 0}
+   var M=await import(await blobOf(PACK[0],'text/javascript'));
+   var F={wasmLoaderPath:await blobOf(PACK[1],'text/javascript'),wasmBinaryPath:await blobOf(PACK[2],'application/wasm')};
+   var mb=new Uint8Array(await (await (await caches.open(CN)).match(PACK[3])).arrayBuffer());
+   cam.pl=await M.PoseLandmarker.createFromOptions(F,{baseOptions:{modelAssetBuffer:mb},runningMode:'VIDEO',numPoses:1});
+  }
+  cam.st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:480,height:360},audio:false});
+  vid.srcObject=cam.st;await vid.play();
+  cam.on=true;cam.state='up';cam.msg='Phone side se rakho, poora sharir dikhe.';render();loop()
+ }catch(e){cam.on=false;cam.msg='';sys('CAMERA ERROR',['Camera permission check karo. Pehli baar internet bhi chahiye.'],true);render()}}
+function stopCam(){
+ cam.on=false;cancelAnimationFrame(cam.raf);
+ if(cam.st)cam.st.getTracks().forEach(function(t){t.stop()});
+ vid.srcObject=null;cam.msg='';render()}
+function loop(){
+ if(!cam.on)return;
+ if(vid.readyState>=2&&vid.currentTime!==cam.lt){
+  cam.lt=vid.currentTime;
+  var r=cam.pl.detectForVideo(vid,performance.now()),p=r.landmarks&&r.landmarks[0];
+  if(p){
+   var A=[p[23],p[25],p[27]],B=[p[24],p[26],p[28]];
+   function vs(z){return z[0].visibility+z[1].visibility+z[2].visibility}
+   var sd=vs(A)>=vs(B)?A:B;
+   if(Math.min(sd[0].visibility,sd[1].visibility,sd[2].visibility)>0.5){
+    cam.ang=cam.ang*0.5+angle(sd[0],sd[1],sd[2])*0.5;
+    if(cam.state==='up'&&cam.ang<105)cam.state='down';
+    else if(cam.state==='down'&&cam.ang>160){cam.state='up';var q=act();q.sq++;save();try{if(navigator.vibrate)navigator.vibrate(60)}catch(e){}updSq();if(q.sq>=S.goal.sq)auto('squat','Squats')}
+   }
+  }
+ }
+ cam.raf=requestAnimationFrame(loop)}
+function render(){
+ var x=xp(),l=lv(x),base=l>1?50*(l-1)*(l-1):0,top=50*l*l;
+ if(l>S.lvl)sys('LEVEL UP!',['Ab aap Level '+l+' ho gaye','Rank: '+rk(l)]);
+ if(l!==S.lvl){S.lvl=l;save()}
+ var A=$('app');A.innerHTML='';
+ Array.prototype.forEach.call(document.querySelectorAll('nav button'),function(b){b.className=b.getAttribute('data-t')===tab?'on':''});
+ var c=RC[rk(l)],p=hp(T);
+ var w=h('section','w'),hd=h('div','hd'),bd=h('div','rk',rk(l));
+ bd.style.color=c;bd.style.borderColor=c;bd.style.boxShadow='0 0 14px '+c;
+ var inf=h('div');inf.style.flex='1';
+ inf.appendChild(h('div','nm',S.name));
+ inf.appendChild(h('div','sm','Level '+l+'  |  '+rk(l)+'-Rank Hunter'));
+ var bar=h('div','bar'),fi=h('i');fi.style.width=Math.min(100,(x-base)/(top-base)*100)+'%';bar.appendChild(fi);inf.appendChild(bar);
+ inf.appendChild(h('div','sm','XP '+(x-base)+' / '+(top-base)));
+ if(p===1)inf.appendChild(h('div','clr','[ DAILY QUEST CLEAR ]'));
+ hd.appendChild(bd);hd.appendChild(inf);w.appendChild(hd);A.appendChild(w);
+
+ if(S.msg){
+  var m=h('section','w m'+(/PENALTY/.test(S.msg)?' pen':'')),t=h('div','t');
+  t.appendChild(h('span','','[ SYSTEM ]'));m.appendChild(t);
+  var mb=h('div','r');mb.appendChild(h('div','n',S.msg));
+  var mx=h('button','x','×');mx.setAttribute('aria-label','Band karo');
+  mx.onclick=function(){S.msg='';save();render()};mb.appendChild(mx);m.appendChild(mb);A.appendChild(m)}
+
+ if(tab==='q'){
+  var ts=S.tasks[T]||[],tw=win('PRIORITY QUESTS','+15 XP');
+  if(!ts.length)tw.appendChild(h('div','em','Aaj ke 3 sabse zaroori kaam chuno.'));
+  ts.forEach(function(k,i){tw.appendChild(row(k.d,k.t,'',function(){k.d=!k.d;save();render();if(k.d)sys('QUEST COMPLETE',[k.t,'+15 XP'])},function(){ts.splice(i,1);S.tasks[T]=ts;save();render()}))});
+  tw.appendChild(addBox('Naya kaam likho',function(v){
+   if(ts.length>=3){S.msg='Sirf 3 priority quests allowed. Pehle koi pura karo ya hatao.';save();render();return}
+   ts.push({t:v,d:false});S.tasks[T]=ts;save();render();sys('NEW QUEST ARRIVED',[v,'Poora karo, Hunter.'])}));
+  A.appendChild(tw);
+  var g=G(T),dn=S.habits.filter(function(q){return g.h.indexOf(q.id)>=0}).length;
+  var hw=win('DAILY QUEST',dn+'/'+S.habits.length+'  +10 XP');
+  S.habits.forEach(function(q){
+   var s=hStreak(q.id);
+   hw.appendChild(row(g.h.indexOf(q.id)>=0,q.n,s?s+' din lagatar':'Aaj shuru karo',function(){tog(W(T).h,q.id);save();render();if(G(T).h.indexOf(q.id)>=0)sys('QUEST COMPLETE',[q.n,'+10 XP'])},function(){
+    if(confirm('"'+q.n+'" hatayein?')){S.habits=S.habits.filter(function(z){return z.id!==q.id});save();render()}}))});
+  hw.appendChild(addBox('Nayi habit jodo',function(v){S.habits.push({id:'h'+Date.now(),n:v});save();render()}));
+  A.appendChild(hw);
+ }
+
+ if(tab==='r'){
+  S.routine.sort(function(a,b){return a.t<b.t?-1:a.t>b.t?1:0});
+  var now=pad(new Date().getHours())+':'+pad(new Date().getMinutes()),cur=-1,nx=-1;
+  S.routine.forEach(function(q,i){if(q.t<=now)cur=i;else if(nx<0)nx=i});
+  var rg=G(T),rd=S.routine.filter(function(q){return rg.r.indexOf(q.id)>=0}).length;
+  var rw=win('FIXED ROUTINE',rd+'/'+S.routine.length+'  +5 XP');
+  if(!S.routine.length)rw.appendChild(h('div','em','Routine khali hai. Neeche se time ke saath jodo.'));
+  S.routine.forEach(function(q,i){
+   rw.appendChild(row(rg.r.indexOf(q.id)>=0,q.n,i===cur?'Abhi ka time block':i===nx?'Agla block':'',function(){tog(W(T).r,q.id);save();render();if(G(T).r.indexOf(q.id)>=0)sys('ROUTINE CLEAR',[q.n,'+5 XP'])},function(){
+    if(confirm('"'+q.n+'" hatayein?')){S.routine=S.routine.filter(function(z){return z.id!==q.id});save();render();if(S.wake.rem)syncAlarms()}},h('div','tm',q.t)))});
+  rw.appendChild(addBox('Naya routine block',function(v,t){S.routine.push({id:'r'+Date.now(),t:t||'12:00',n:v});save();render();if(S.wake.rem)syncAlarms()},true));
+  A.appendChild(rw);
+  var aw=win('WAKE ALARM',S.wake.on?'ON':'OFF'),ab=h('div','add'),at=h('input');
+  at.type='time';at.value=S.wake.t;
+  at.onchange=function(){S.wake.t=at.value||'05:30';save();if(S.wake.on)syncAlarms()};
+  var abt=h('button','b',S.wake.on?'Alarm band karo':'Alarm lagao');
+  abt.onclick=async function(){
+   if(!LN()){sys('INFO',['Alarm sirf installed app mein chalta hai.'],true);return}
+   S.wake.on=!S.wake.on;S.wake.t=at.value||S.wake.t;save();
+   var ok=await syncAlarms();if(!ok)S.wake.on=false;save();render();
+   if(S.wake.on&&ok)sys('ALARM SET',['Roz '+S.wake.t+' baje'])};
+  ab.appendChild(at);ab.appendChild(abt);aw.appendChild(ab);
+  var rr=h('div','lb');rr.appendChild(h('span','','Har routine block par reminder'));
+  var rt=h('button','b',S.wake.rem?'ON':'OFF');
+  rt.onclick=async function(){
+   if(!LN()){sys('INFO',['Reminder sirf installed app mein chalte hain.'],true);return}
+   S.wake.rem=!S.wake.rem;save();await syncAlarms();render()};
+  rr.appendChild(rt);aw.appendChild(rr);A.appendChild(aw);
+  A.appendChild(h('div','sm','Routine har roz wahi rehta hai. Tick roz reset hote hain.'));
+ }
+
+ if(tab==='t'){
+  var rw2=win('RUN TRACKER','GPS'),rb=h('div');rb.style.padding='12px';
+  var bg=h('div','big');bg.id='rkm';rb.appendChild(bg);
+  var ri=h('div','sm');ri.id='rinf';ri.style.textAlign='center';rb.appendChild(ri);
+  var rbt=h('button','b',run.on?'Run band karo':'Run shuru karo');rbt.style.width='100%';rbt.onclick=run.on?stopRun:startRun;rb.appendChild(rbt);
+  rw2.appendChild(rb);A.appendChild(rw2);
+  var sw2=win('SQUAT COUNTER','camera'),sb=h('div');sb.style.padding='12px';
+  if(cam.on){sb.appendChild(vid);vid.play().catch(function(){})}
+  var sn=h('div','big');sn.id='sqn';sb.appendChild(sn);
+  var sm2=h('div','sm');sm2.id='sqm';sm2.style.textAlign='center';sb.appendChild(sm2);var pd=h('div','sm');pd.id='pk';pd.style.textAlign='center';sb.appendChild(pd);
+  var cb=h('button','b',cam.on?'Camera band karo':'Camera shuru karo');cb.style.width='100%';cb.onclick=cam.on?stopCam:startCam;sb.appendChild(cb);
+  var mr=h('div');mr.style.cssText='display:flex;gap:8px;margin-top:8px';
+  var pm=h('button','b','-1'),pp=h('button','b','+1');pm.style.flex=pp.style.flex='1';
+  pm.onclick=function(){var q=act();q.sq=Math.max(0,q.sq-1);save();updSq()};
+  pp.onclick=function(){var q=act();q.sq++;save();updSq();if(q.sq>=S.goal.sq)auto('squat','Squats')};
+  mr.appendChild(pm);mr.appendChild(pp);sb.appendChild(mr);sw2.appendChild(sb);A.appendChild(sw2);
+  var gw=win('TARGETS'),g1=h('div','lb'),g2=h('div','lb');
+  var gk=h('input');gk.type='number';gk.step='0.5';gk.value=S.goal.km;gk.onchange=function(){S.goal.km=Math.max(0.5,+gk.value||3);save();updRun()};
+  var gs=h('input');gs.type='number';gs.value=S.goal.sq;gs.onchange=function(){S.goal.sq=Math.max(1,+gs.value||50);save();updSq()};
+  g1.appendChild(h('span','','Running target (km)'));g1.appendChild(gk);
+  g2.appendChild(h('span','','Squat target'));g2.appendChild(gs);
+  gw.appendChild(g1);gw.appendChild(g2);A.appendChild(gw);
+  A.appendChild(h('div','sm','Target poora hote hi Running / Squats quest apne aap complete ho jayegi. Installed app mein screen off karke bhi run track hota hai.'));
+  updRun();updSq();updPk();
+ }
+
+ if(tab==='s'){
+  var sw=win('STATUS WINDOW'),st=h('div','st');
+  [[x,'Total XP'],[l,'Level'],[rk(l)+'-Rank','Rank'],[dayStreak(),'Din ki streak'],[Math.round(p*100)+'%','Aaj ka progress'],[Object.keys(S.pen).length,'Penalties']].forEach(function(a){
+   var d=h('div');d.appendChild(h('b','',String(a[0])));d.appendChild(h('span','',a[1]));st.appendChild(d)});
+  sw.appendChild(st);A.appendChild(sw);
+  var cw=win('PICHHLE 7 DIN','habits %'),ch=h('div','ch');
+  for(var k=6;k>=0;k--){var col=h('div'),f=h('i');f.style.height=Math.round(hp(bk(k))*100)+'%';col.appendChild(f);ch.appendChild(col)}
+  cw.appendChild(ch);A.appendChild(cw);
+  var nw=win('PLAYER'),nb=h('div','add'),ni=h('input');
+  ni.type='text';ni.value=S.name;ni.maxLength=20;
+  ni.onchange=function(){S.name=ni.value.trim()||'Hunter';save();render()};
+  nb.appendChild(ni);nw.appendChild(nb);
+  var rb=h('div','add'),rs=h('button','b dg','Sab reset karo');
+  rs.onclick=function(){if(confirm('Saara data delete ho jayega. Pakka?')){try{localStorage.removeItem(K)}catch(e){}location.reload()}};
+  rb.appendChild(rs);nw.appendChild(rb);A.appendChild(nw);
+ }
+}
+Array.prototype.forEach.call(document.querySelectorAll('nav button'),function(b){b.onclick=function(){tab=b.getAttribute('data-t');if(tab!=='t'&&cam.on)stopCam();else render();window.scrollTo(0,0)}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&ds(new Date())!==T)location.reload()});
+$('ov').onclick=function(){clearTimeout(sys.t);nextSys()};
+penalty();render();
+if(navigator.onLine&&window.caches)packReady().then(function(ok){if(ok){pk.st='AI pack ready (offline chalega)';updPk()}else getPack()});
+})();
+</script>
+</body>
+</html>
