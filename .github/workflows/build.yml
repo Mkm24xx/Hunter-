@@ -1,0 +1,89 @@
+name: Build APK
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Signing key
+        run: |
+          mkdir -p ~/.android
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            git config user.name github-actions
+            git config user.email actions@github.com
+            git add debug.keystore
+            git commit -m "Add signing key"
+            git push origin HEAD:${{ github.ref_name }}
+          fi
+          cp debug.keystore ~/.android/debug.keystore
+      - name: Project setup
+        run: |
+          npm init -y
+          npm i --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/local-notifications@7 @capacitor-community/background-geolocation
+          npx cap init "Hunter System" com.hunter.system --web-dir=www
+          mkdir -p www
+          cp index.html www/index.html
+          npx cap add android
+      - name: Permissions
+        run: |
+          python3 - <<'PY'
+          p='android/app/src/main/AndroidManifest.xml'
+          names=['CAMERA','ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION','ACCESS_BACKGROUND_LOCATION','FOREGROUND_SERVICE','FOREGROUND_SERVICE_LOCATION','POST_NOTIFICATIONS','SCHEDULE_EXACT_ALARM','RECEIVE_BOOT_COMPLETED']
+          x=''.join('<uses-permission android:name="android.permission.%s"/>\n' % n for n in names)
+          s=open(p).read()
+          s=s.replace('<application',x+'<application',1)
+          open(p,'w').write(s)
+          PY
+      - name: Alarm tones
+        run: |
+          mkdir -p android/app/src/main/res/raw
+          cat > /tmp/gen.py <<'PY'
+          import wave,struct,math
+          sr=22050
+          def note(f,d,v):
+              out=[]
+              for i in range(int(sr*d)):
+                  t=i/sr
+                  env=min(1,t/0.01)*math.exp(-t*3.2)
+                  out.append(v*env*(math.sin(2*math.pi*f*t)+0.5*math.sin(4*math.pi*f*t)+0.25*math.sin(6.02*math.pi*f*t))/1.75)
+              return out
+          def mix(buf,x,pos):
+              for i,v in enumerate(x):
+                  if pos+i<len(buf):buf[pos+i]+=v
+          def save(path,buf):
+              m=max(abs(x) for x in buf)
+              w=wave.open(path,'w');w.setnchannels(1);w.setsampwidth(2);w.setframerate(sr)
+              w.writeframes(b''.join(struct.pack('<h',int(x/m*30000)) for x in buf));w.close()
+          alarm=[]
+          for r in range(6):
+              b=[0.0]*(sr*5);pos=0
+              for f,d in [(659.25,1.2),(880,1.4),(1318.5,2.2)]:
+                  mix(b,note(f,d,.8),pos);pos+=int(sr*.35)
+              mix(b,[0.35*math.sin(2*math.pi*110*(i/sr))*math.exp(-(i/sr)*4) for i in range(int(sr*.7))],0)
+              alarm+=b
+          save('android/app/src/main/res/raw/system_alarm.wav',alarm)
+          p=[0.0]*int(sr*1.5);mix(p,note(880,.8,.8),0);mix(p,note(1318.5,1.1,.8),int(sr*.18));save('android/app/src/main/res/raw/system_ping.wav',p)
+          PY
+          for f in system_alarm system_ping; do
+            if [ -f $f.wav ]; then cp $f.wav android/app/src/main/res/raw/$f.wav; else python3 /tmp/gen.py; fi
+          done
+      - name: Build APK
+        run: |
+          npx cap sync android
+          cd android
+          chmod +x ./gradlew
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hunter-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
