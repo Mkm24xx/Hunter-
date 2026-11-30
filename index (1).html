@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#050914">
+<title>Hunter System</title>
+<style>
+:root{--bg:#050914;--pn:rgba(8,18,48,.8);--ln:#24459c;--ac:#43a8ff;--tx:#d3e4ff;--mu:#7089b8;--vi:#8b5cf6;--rd:#ff5d7a;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(ellipse at 50% -10%,#10265f 0,#050914 60%) fixed;padding:env(safe-area-inset-top,0px) 0 calc(70px + env(safe-area-inset-bottom,0px))}
+#app{max-width:520px;margin:0 auto;padding:14px}
+.w{border:1px solid var(--ln);background:var(--pn);border-radius:4px;margin-bottom:14px;box-shadow:0 0 16px rgba(52,110,255,.22),inset 0 0 18px rgba(52,110,255,.08)}
+.w.m{border-color:var(--vi);box-shadow:0 0 18px rgba(139,92,246,.45)}
+.w.pen{border-color:var(--rd);box-shadow:0 0 18px rgba(255,93,122,.45)}
+.t{padding:9px 12px;color:var(--ac);font-weight:700;letter-spacing:.06em;text-shadow:0 0 8px var(--ac);border-bottom:1px solid var(--ln);display:flex;justify-content:space-between;gap:8px}
+.t em{font-style:normal;color:var(--mu);text-shadow:none;font-weight:600}
+.r{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid rgba(36,69,156,.45)}
+.r:last-child{border-bottom:0}
+.c{width:24px;height:24px;flex:none;border:2px solid var(--ac);background:none;border-radius:3px;color:#04101f;font-weight:900;cursor:pointer;padding:0;line-height:1}
+.c.on{background:var(--ac);box-shadow:0 0 10px var(--ac)}
+.n{flex:1;min-width:0}
+.n small{display:block;color:var(--mu);font-size:12px}
+.n.d span{text-decoration:line-through;color:var(--mu)}
+.tm{font-variant-numeric:tabular-nums;color:var(--ac);font-weight:700;width:46px;flex:none}
+.x{background:none;border:0;color:var(--mu);font-size:20px;padding:2px 8px;cursor:pointer}
+.add{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--ln)}
+.em{padding:14px 12px;color:var(--mu)}
+input{flex:1;min-width:0;padding:10px;background:#04102b;color:var(--tx);border:1px solid var(--ln);border-radius:3px;font:inherit}
+input[type=time]{flex:none;width:112px}
+.b{padding:10px 14px;background:var(--ac);color:#04101f;border:0;border-radius:3px;font:inherit;font-weight:700;cursor:pointer}
+.b.dg{background:none;border:1px solid var(--rd);color:var(--rd)}
+.bar{height:10px;background:#0b1c4a;border:1px solid var(--ln);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#2a6bff,#8b5cf6);box-shadow:0 0 10px #4b7bff;transition:width .4s}
+.hd{display:flex;gap:14px;align-items:center;padding:14px}
+.rk{width:62px;height:62px;flex:none;display:grid;place-items:center;font-size:32px;font-weight:900;border:2px solid;border-radius:4px}
+.nm{font-weight:700;font-size:18px}
+.sm{color:var(--mu);font-size:13px;margin:2px 0 8px}
+.clr{color:#7dffb2;text-shadow:0 0 8px #3dff8a;font-weight:700;font-size:13px;margin-top:6px}
+.st{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--ln)}
+.st div{background:#07112b;padding:12px}
+.st b{display:block;font-size:22px}
+.st span{color:var(--mu);font-size:12.5px}
+.ch{display:flex;gap:8px;align-items:flex-end;height:80px;padding:12px}
+.ch div{flex:1;background:#0b1c4a;border-radius:2px;position:relative;height:100%}
+.ch i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(0deg,#2a6bff,#8b5cf6);border-radius:2px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#050c20;border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;padding:14px 4px;background:none;border:0;color:var(--mu);font:inherit;font-weight:600;cursor:pointer}
+nav button.on{color:var(--ac);text-shadow:0 0 8px var(--ac);box-shadow:inset 0 2px 0 var(--ac)}
+#ov{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(2,6,20,.82);padding:24px}
+#ov.on{display:flex}
+#ov .box{width:100%;max-width:380px;border:2px solid var(--ac);background:#06123a;padding:24px 18px;text-align:center;box-shadow:0 0 34px var(--ac),inset 0 0 30px rgba(67,168,255,.2);animation:pop .35s ease-out}
+#ov .box.bad{border-color:var(--rd);box-shadow:0 0 34px var(--rd)}
+#ov h3{margin:0 0 10px;color:var(--ac);letter-spacing:.12em;text-shadow:0 0 10px var(--ac)}
+#ov .bad h3{color:var(--rd);text-shadow:0 0 10px var(--rd)}
+#ov p{margin:0 0 6px;font-size:17px}
+#ov small{color:var(--mu)}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+.big{font-size:52px;font-weight:900;text-align:center;color:var(--ac);text-shadow:0 0 14px var(--ac);margin:6px 0}
+video{width:100%;border-radius:3px;background:#000;display:block;margin-bottom:8px}
+.lb{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid rgba(36,69,156,.45)}
+.lb input{flex:none;width:90px}
+.pills{display:flex;gap:6px;overflow-x:auto}
+.pill{flex:none;padding:7px 12px;border:1px solid var(--ln);background:none;color:var(--mu);border-radius:3px;font:inherit;cursor:pointer}
+.pill.on{color:#04101f;background:var(--ac);border-color:var(--ac);font-weight:700}
+textarea{width:100%;min-height:110px;background:#04102b;color:var(--tx);border:1px solid var(--ln);border-radius:3px;padding:10px;font:12px monospace}
+.lk{opacity:.45}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="ov"></div>
+<nav>
+<button data-t="q">Quests</button>
+<button data-t="r">Routine</button>
+<button data-t="t">Train</button>
+<button data-t="s">Hunter</button>
+<button data-t="m">More</button>
+</nav>
+<script>
+window.onerror=function(m,u,l){var d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#400;color:#fff;padding:10px;font:12px monospace';d.textContent='Error: '+m+' (line '+l+')';document.body.appendChild(d)};
+(function(){
+var K='hunter_v1';
+function $(i){return document.getElementById(i)}
+function pad(n){return('0'+n).slice(-2)}
+function ds(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function bk(n){var d=new Date();d.setDate(d.getDate()-n);return ds(d)}
+var T=bk(0),tab='q';
+var RC={E:'#8a97b3',D:'#4ade80',C:'#43a8ff',B:'#a78bfa',A:'#fb923c',S:'#ff5d7a'};
+var DH=[{id:'run',n:'Running'},{id:'wake',n:'Subah jaldi uthna'},{id:'water',n:'3 litre paani'},{id:'work',n:'2 ghante deep work / padhai'},{id:'food',n:'Junk food nahi'},{id:'sleep',n:'Raat 11 baje tak sona'},{id:'plan',n:'Kal ka plan likhna'}];
+var DR=[{id:'r1',t:'05:30',n:'Uthna + paani'},{id:'r2',t:'06:00',n:'Running'},{id:'r3',t:'07:30',n:'Nahana + nashta'},{id:'r4',t:'09:00',n:'Deep work'},{id:'r5',t:'13:00',n:'Lunch + aaram'},{id:'r6',t:'17:00',n:'Skill / padhai'},{id:'r7',t:'21:00',n:'Kal ka plan'},{id:'r8',t:'22:30',n:'Sona'}];
+var S=null;
+try{S=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
+if(!S||!S.habits)S={name:'Hunter',habits:DH,routine:DR,log:{},tasks:{},pen:{},chk:bk(1),lvl:1,msg:'[SYSTEM] Player register ho gaya. Aaj ki daily quest shuru karo.'};
+if(!S.v2){S.v2=1;S.act=S.act||{};S.goal=S.goal||{km:3,sq:50};if(!S.habits.some(function(q){return q.id==='squat'}))S.habits.push({id:'squat',n:'Squats'})}
+if(!S.wake)S.wake={on:false,t:'05:30',rem:false};
+if(!S.pr)S.pr={ex:{}};if(!S.clr)S.clr={};if(!S.sess)S.sess=[];if(S.sel==null)S.sel=0;
+if(!S.v5){S.v5=1;S.base={km:1,sq:10,pu:5,cu:8,sp:6,cr:10,jj:20,pl:20};S.auto=true;S.diff=1;S.start=T;S.st={str:0,agi:0,vit:0,int:0,sen:0};S.inv=[];S.sh=[];S.tt=[];S.boss={};S.em={};S.wq={};S.focus={};S.rew=[];S.passed={};S.snd=true}
+var RK=[{n:'E',x:0,s:0},{n:'D',x:1000,s:3},{n:'C',x:4000,s:7},{n:'B',x:12000,s:14},{n:'A',x:30000,s:30},{n:'S',x:60000,s:60}];
+
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function G(d){return S.log[d]||{h:[],r:[]}}
+function W(d){if(!S.log[d])S.log[d]={h:[],r:[]};return S.log[d]}
+function tog(a,id){var i=a.indexOf(id);if(i>=0)a.splice(i,1);else a.push(id)}
+function hp(d){var g=G(d),n=S.habits.filter(function(q){return g.h.indexOf(q.id)>=0}).length;return S.habits.length?n/S.habits.length:0}
+function ok(d){return S.habits.length>0&&hp(d)>=0.7}
+function dayStreak(){var n=0,i=ok(T)?0:1;while(i<400&&ok(bk(i))){n++;i++}return n}
+function hStreak(id){var n=0,i=G(T).h.indexOf(id)>=0?0:1;while(i<400&&G(bk(i)).h.indexOf(id)>=0){n++;i++}return n}
+function xp(){var t=0,d;for(d in S.log)t+=S.log[d].h.length*10+S.log[d].r.length*5;
+ for(d in S.tasks)t+=S.tasks[d].filter(function(k){return k.d}).length*15;
+ for(d in S.act){var a=S.act[d];t+=(a.km||0)*15;(EX||[]).forEach(function(e){t+=(a[e.id]||0)*e.xp})}
+ t*=1+spent()*0.005;t+=S.bonus||0;t-=Object.keys(S.pen).length*30;return Math.max(0,Math.floor(t))}
+function lv(x){var l=1;while(x>=40*l*l)l++;return l}
+function dayDiff(a,b){return Math.round((new Date(b)-new Date(a))/864e5)}
+function bestStreak(){var ks=Object.keys(S.log).sort(),b=0,c=0,pv=null;ks.forEach(function(d){if(ok(d)){c=(pv&&dayDiff(pv,d)===1)?c+1:1;pv=d;if(c>b)b=c}else{c=0;pv=null}});return b}
+function rkIdx(x,bs){var r=0;RK.forEach(function(k,i){if(x>=k.x&&bs>=k.s)r=i});return r}
+function rk(){return RK[S.rank].n}
+function penalty(){
+ var days=[],n,d;
+ for(n=1;n<=30;n++){d=bk(n);if(d<=S.chk)break;days.push(d)}
+ days.reverse().forEach(function(d){if(hp(d)<0.5&&S.sh.indexOf('tank')>=0&&(!S.shAt||dayDiff(S.shAt,d)>=7)){S.shAt=d;sys('SHADOW SHIELD',['Tank ne penalty rok di'])}else if(hp(d)<0.5){S.pen[d]=1;S.msg='PENALTY: '+d+' ko quest adhoori rahi. -30 XP. Aaj wapas aao.';sys('PENALTY',[d+' ko quest adhoori rahi','-30 XP'],true)}});
+ S.chk=bk(1);save()
+}
+function h(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function win(title,right){var w=h('section','w'),t=h('div','t');t.appendChild(h('span','',title));if(right)t.appendChild(h('em','',right));w.appendChild(t);return w}
+function row(done,label,sub,onTog,onDel,pre){
+ var r=h('div','r'),b=h('button','c'+(done?' on':''),done?'✓':'');
+ b.onclick=onTog;b.setAttribute('aria-label',label);r.appendChild(b);
+ if(pre)r.appendChild(pre);
+ var n=h('div','n'+(done?' d':'')),a=h('span','',label);n.appendChild(a);
+ if(sub)n.appendChild(h('small','',sub));r.appendChild(n);
+ if(onDel){var x=h('button','x','×');x.setAttribute('aria-label','Hatao');x.onclick=onDel;r.appendChild(x)}
+ return r}
+function addBox(ph,cb,withTime){
+ var d=h('div','add'),ti=null,i=h('input');
+ i.type='text';i.placeholder=ph;i.maxLength=50;
+ if(withTime){ti=h('input');ti.type='time';ti.value='06:00';d.appendChild(ti)}
+ d.appendChild(i);
+ var b=h('button','b','Add');
+ function go(){var v=i.value.trim();if(!v)return;cb(v,ti?ti.value:'')}
+ b.onclick=go;i.onkeydown=function(e){if(e.key==='Enter')go()};
+ d.appendChild(b);return d}
+var CP=(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())?Capacitor.Plugins:null;
+function LN(){return CP&&CP.LocalNotifications}
+var BG=CP&&CP.BackgroundGeolocation;
+async function syncAlarms(){
+ var n=LN();if(!n)return false;
+ try{
+  var pm=await n.requestPermissions();
+  if(pm.display!=='granted'){sys('PERMISSION',['Notification permission do, tabhi alarm bajega.'],true);return false}
+  try{var ex=await n.checkExactNotificationSetting();if(ex.exact_alarm!=='granted')await n.changeExactNotificationSetting()}catch(e){}
+  var pd=await n.getPending();
+  if(pd.notifications.length)await n.cancel({notifications:pd.notifications.map(function(x){return{id:x.id}})});
+  await n.createChannel({id:'wake3',name:'Wake alarm',description:'Uthne ka alarm',importance:5,visibility:1,vibration:true,sound:'system_alarm.wav'});
+  await n.createChannel({id:'rem3',name:'Routine reminder',description:'Routine reminders',importance:4,visibility:1,vibration:true,sound:'system_ping.wav'});
+  var list=[],p;
+  if(S.wake.on){p=S.wake.t.split(':');list.push({id:1,title:'[ SYSTEM ] Uthne ka time',body:'Hunter, uth jao. Aaj ki daily quest shuru karo.',channelId:'wake3',sound:'system_alarm.wav',schedule:{on:{hour:+p[0],minute:+p[1]},allowWhileIdle:true}})}
+  if(S.wake.rem)S.routine.forEach(function(q,i){var z=q.t.split(':');list.push({id:100+i,title:'[ SYSTEM ] '+q.n,body:q.t+' ka routine block',channelId:'rem3',sound:'system_ping.wav',schedule:{on:{hour:+z[0],minute:+z[1]},allowWhileIdle:true}})});
+  if(list.length)await n.schedule({notifications:list});
+  return true
+ }catch(e){sys('ALARM ERROR',['Alarm set nahi ho paya.'],true);return false}
+}
+var V='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',CN='hunter-ai-v1';
+var PACK=[V+'/vision_bundle.mjs',V+'/wasm/vision_wasm_internal.js',V+'/wasm/vision_wasm_internal.wasm','https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'];
+var pk={st:'',busy:false};
+function updPk(){var e=$('pk');if(e)e.textContent=pk.st}
+async function packReady(){try{var c=await caches.open(CN);for(var i=0;i<PACK.length;i++){if(!await c.match(PACK[i]))return false}return true}catch(e){return false}}
+async function getPack(){
+ if(pk.busy)return;pk.busy=true;
+ try{
+  var c=await caches.open(CN);
+  for(var i=0;i<PACK.length;i++){
+   if(await c.match(PACK[i]))continue;
+   pk.st='AI pack download ho raha hai: '+(i+1)+'/'+PACK.length;updPk();
+   var r=await fetch(PACK[i]);if(!r.ok)throw 0;await c.put(PACK[i],r)}
+  pk.st='AI pack ready (offline chalega)'
+ }catch(e){pk.st='AI pack download nahi hua. Internet check karo.'}
+ pk.busy=false;updPk()}
+async function blobOf(u,type){var r=await (await caches.open(CN)).match(u);if(!r)throw 0;return URL.createObjectURL(new Blob([await r.blob()],{type:type}))}
+var AC=null;
+function chime(bad){if(S.snd===false)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();var t=AC.currentTime;(bad?[330,247,196]:[659,880,1319]).forEach(function(f,i){var o=AC.createOscillator(),g=AC.createGain(),u=t+i*.14;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,u);g.gain.linearRampToValueAtTime(.22,u+.02);g.gain.exponentialRampToValueAtTime(.001,u+.9);o.connect(g);g.connect(AC.destination);o.start(u);o.stop(u+1)})}catch(e){}}
+var Q=[],showing=false;
+function sys(title,lines,bad){Q.push([title,lines,bad]);if(!showing)nextSys()}
+function nextSys(){
+ var o=$('ov'),it=Q.shift();
+ if(!it){showing=false;o.className='';return}
+ showing=true;o.innerHTML='';
+ var b=h('div','box'+(it[2]?' bad':''));
+ b.appendChild(h('h3','','[ '+it[0]+' ]'));
+ it[1].forEach(function(t){b.appendChild(h('p','',t))});
+ b.appendChild(h('small','','tap karke band karo'));
+ o.appendChild(b);o.className='on';chime(it[2]);
+ try{if(navigator.vibrate)navigator.vibrate(it[2]?[80,60,80]:50)}catch(e){}
+ clearTimeout(sys.t);sys.t=setTimeout(nextSys,3000)
+}
+function act(){if(!S.act[T])S.act[T]={km:0,sq:0};return S.act[T]}
+function auto(id,name){var g=W(T);if(g.h.indexOf(id)<0&&S.habits.some(function(q){return q.id===id})){g.h.push(id);save();render();sys('QUEST COMPLETE',[name,'+10 XP'])}}
+var run={on:false,w:null,last:null,km:0,t0:0,sec:0,iv:null,lock:null};
+function hav(a,b){var r=Math.PI/180,dl=(b.latitude-a.latitude)*r,dn=(b.longitude-a.longitude)*r,q=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a.latitude*r)*Math.cos(b.latitude*r)*Math.sin(dn/2)*Math.sin(dn/2);return 2*6371*Math.asin(Math.sqrt(q))}
+function updRun(){
+ var e=$('rkm');if(!e)return;e.textContent=run.km.toFixed(2)+' km';
+ var sec=run.on?(Date.now()-run.t0)/1000:run.sec,pc='--';
+ if(run.km>0.05){var pk=sec/60/run.km;pc=Math.floor(pk)+':'+pad(Math.floor((pk%1)*60))}
+ var i=$('rinf');if(i)i.textContent='Time '+pad(Math.floor(sec/60))+':'+pad(Math.floor(sec%60))+'  |  Pace '+pc+' /km  |  Aaj '+act().km.toFixed(2)+'/'+goalKm()+' km';var rc2=$('rtc');if(rc2&&run.on)drawPath(rc2,run.path)}
+function pc(km,sec){return km>0?sec/60/km:0}
+function fp(p){return p?Math.floor(p)+':'+pad(Math.floor((p%1)*60)):'--'}
+function ft(sec){var hh=Math.floor(sec/3600),m=Math.floor(sec%3600/60),q=Math.floor(sec%60);return(hh?hh+':'+pad(m):m)+':'+pad(q)}
+function bestSq(){var m=0;for(var d in S.act)if(S.act[d].sq>m)m=S.act[d].sq;return m}
+function finishRun(t0,km,sec){
+ S.cur=null;
+ if(km<0.05){save();sys('RUN SHORT',['Distance bahut kam tha, record nahi hui.'],true);return}
+ var prev=S.runs.filter(function(r){return r.km>=1}),p=pc(km,sec);
+ var bestP=prev.length?Math.min.apply(null,prev.map(function(r){return pc(r.km,r.sec)})):0;
+ var longest=S.runs.length?Math.max.apply(null,S.runs.map(function(r){return r.km})):0;
+ var last=prev.length?prev[prev.length-1]:null;
+ S.runs.push({d:ds(new Date(t0)),t:t0,km:+km.toFixed(3),sec:Math.round(sec),p:simp(run.path)});
+ if(S.runs.length>500)S.runs.shift();
+ save();
+ var L=[km.toFixed(2)+' km  |  '+ft(sec),'Pace '+fp(p)+' /km  |  '+(km/(sec/3600)).toFixed(1)+' km/h'],rec=false;
+ if(km>=1&&last){var dd=pc(last.km,last.sec)-p;L.push(dd>0?'Pichhli run se '+Math.round(dd*60)+' sec/km tez':'Pichhli run se '+Math.round(-dd*60)+' sec/km slow')}
+ if(km>=1&&(!bestP||p<bestP)){L.push('NEW RECORD: sabse tez pace');rec=true}
+ if(longest&&km>longest){L.push('NEW RECORD: sabse lambi run');rec=true}
+ var tn=S.rank+1,tq=TS[tn];if(tq&&rkIdx(xp(),bestStreak())>=tn&&km>=tq[0]&&sec<=tq[1]){S.passed[tn]=1;save();L.push('PROMOTION TEST PASS!')}
+ sys(rec?'NEW RECORD!':'RUN COMPLETE',L)}
+function fix(c){
+ if(c.accuracy>30)return;
+ if(run.last){var d=hav(run.last,c);if(d<0.004)return;if(d<0.3){run.km+=d;act().km+=d;S.cur={t0:run.t0,km:run.km,last:Date.now(),p:run.path};save();updRun();if(act().km>=goalKm())auto('run','Running')}}
+ run.last={latitude:c.latitude,longitude:c.longitude};if(run.path){run.path.push([+c.latitude.toFixed(5),+c.longitude.toFixed(5)]);if(run.path.length>2000)run.path=run.path.filter(function(_,i){return i%2===0})}}
+async function startRun(){
+ run.on=true;run.km=0;run.last=null;run.t0=Date.now();run.sec=0;run.id=null;run.w=null;run.path=[];
+ try{
+  if(BG){run.id=await BG.addWatcher({backgroundTitle:'Hunter System',backgroundMessage:'Run track ho raha hai',requestPermissions:true,stale:false,distanceFilter:5},function(loc,err){
+   if(err){if(err.code==='NOT_AUTHORIZED')sys('GPS ERROR',['Location permission "Hamesha allow" karo.'],true);return}
+   if(loc)fix(loc)})}
+  else if(navigator.geolocation){run.w=navigator.geolocation.watchPosition(function(p){fix(p.coords)},function(){sys('GPS ERROR',['Location permission do aur GPS on karo.'],true);stopRun()},{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+   try{navigator.wakeLock.request('screen').then(function(l){run.lock=l}).catch(function(){})}catch(e){}}
+  else{run.on=false;sys('ERROR',['GPS available nahi hai.'],true);return}
+ }catch(e){run.on=false;sys('GPS ERROR',['GPS shuru nahi hua.'],true);render();return}
+ run.iv=setInterval(updRun,1000);render()}
+function stopRun(){
+ try{if(run.id!=null&&BG)BG.removeWatcher({id:run.id})}catch(e){}
+ run.id=null;
+ if(run.w!=null){navigator.geolocation.clearWatch(run.w);run.w=null}
+ clearInterval(run.iv);run.sec=(Date.now()-run.t0)/1000;run.on=false;finishRun(run.t0,run.km,run.sec);
+ try{if(run.lock)run.lock.release()}catch(e){}
+ render()}
+var EX=[
+{id:'sq',n:'Squats',xp:.5,def:50,j:[23,25,27],rest:'hi',lo:105,hi:160,tip:['Phone kamar ki unchai par side se rakho, poora sharir dikhe.','Pair kandhe jitne chaude, panje thode bahar.','Kamar seedhi, kulhe peeche karke jaanghon ko zameen ke barabar tak neeche jao.','Edi zameen par rahe, upar aate waqt kulhe aage karo.','Galti: ghutne andar mudna, peeth jhukana.']},
+{id:'pu',n:'Push-ups',xp:1,def:20,j:[11,13,15],rest:'hi',lo:95,hi:155,form:[11,23,27],tip:['Phone zameen par side se rakho, poora sharir dikhe.','Haath kandhon ke neeche, sharir sir se edi tak seedhi line.','Kohni lagbhag 90 degree tak mudo, seena zameen ke paas.','Kamar na jhukne do, na upar uthne do.','Camera kamar jhukne par warning dega.']},
+{id:'cu',n:'Dumbbell curls',xp:.6,def:20,j:[11,13,15],rest:'hi',lo:55,hi:145,any:true,tip:['Phone saamne ya side se rakho, haath dikhen.','Kohni sharir ke paas chipki rakho.','Dumbbell kandhe ki taraf upar lao, phir dheere poora neeche.','Kandhe aur kamar hilao mat, jhatka mat do.','Galti: haath poora seedha na karna (half rep).']},
+{id:'sp',n:'Shoulder press',xp:.8,def:15,j:[11,13,15],rest:'lo',lo:100,hi:155,any:true,tip:['Phone saamne rakho, upari sharir dikhe.','Dumbbell kandhe ki unchai par, kohni lagbhag 90 degree.','Sir ke upar seedha dabao jab tak haath seedhe na ho jayein.','Dheere wapas kandhe tak lao.','Galti: kamar peeche mudna.']},
+{id:'cr',n:'Crunches',xp:.5,def:30,j:[11,23,25],rest:'hi',lo:100,hi:125,tip:['Phone side se zameen ke paas rakho, poora sharir dikhe.','Ghutne mudo, pair zameen par.','Haath seene par ya kaan ke paas, gardan mat kheencho.','Pet ki taakat se kandhe uthao, dheere wapas.','Count na bane to Targets mein angle ke hisaab se phone thoda hilao.']},
+{id:'jj',n:'Jumping jacks',xp:.3,def:50,j:[23,11,15],sides:'avg',rest:'lo',lo:60,hi:130,tip:['Phone saamne rakho, poora sharir dikhe.','Pair jode, haath bagal mein se shuru karo.','Kood kar pair failao aur haath sir ke upar le jao.','Wapas kood kar shuru ki position mein aao.','Ek poora chakkar = 1 count.']},
+{id:'pl',n:'Plank',xp:.2,def:60,hold:true,form:[11,23,27],tip:['Phone side se rakho, poora sharir dikhe.','Kohni kandhe ke neeche, sharir sir se edi tak seedhi line.','Pet andar, kulhe na upar na neeche.','Camera tabhi seconds ginta hai jab posture sahi ho.','Galti: kamar jhukna.']}];
+
+var cam={on:false,pl:null,st:null,raf:0,ph:'rest',mx:0,ang:null,lt:-1,msg:'',sel:S.sel||0,s0:0,tut:false,hold:0,tp:0,fbT:0};
+function curEx(){return EX[cam.sel]||EX[0]}
+var vid=document.createElement('video');vid.setAttribute('playsinline','');vid.muted=true;vid.style.cssText='width:100%;display:block';
+var cv=document.createElement('canvas');cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%';
+var wrap=document.createElement('div');wrap.style.cssText='position:relative;transform:scaleX(-1);margin-bottom:8px;background:#000;border-radius:3px;overflow:hidden';wrap.appendChild(vid);wrap.appendChild(cv);
+function angle(a,b,c){var r=Math.atan2(c.y-b.y,c.x-b.x)-Math.atan2(a.y-b.y,a.x-b.x),d=Math.abs(r*180/Math.PI);return d>180?360-d:d}
+function meas(e,p){
+ var z=[0,1].map(function(k){var q=e.j.map(function(i){return p[i+k]}),v=Math.min(q[0].visibility,q[1].visibility,q[2].visibility);return{v:v,a:v>.5?angle(q[0],q[1],q[2]):null,q:q}});
+ var L=z[0],R=z[1],c;
+ if(e.sides==='avg')return(L.a!=null&&R.a!=null)?{a:(L.a+R.a)/2,q:L.q}:null;
+ if(e.any&&L.a!=null&&R.a!=null)c=((e.rest==='hi')===(L.a<R.a))?L:R;else c=L.v>=R.v?L:R;
+ return c.a==null?null:c}
+function draw(q,bad){
+ var w=cv.width=vid.videoWidth||480,hh=cv.height=vid.videoHeight||360,c=cv.getContext('2d');
+ if(!q)return;c.strokeStyle=c.fillStyle=bad?'#ff5d7a':'#43a8ff';c.lineWidth=4;
+ c.beginPath();c.moveTo(q[0].x*w,q[0].y*hh);c.lineTo(q[1].x*w,q[1].y*hh);c.lineTo(q[2].x*w,q[2].y*hh);c.stroke();
+ q.forEach(function(z){c.beginPath();c.arc(z.x*w,z.y*hh,7,0,7);c.fill()})}
+function updSq(){var e=curEx(),a=$('sqn');if(a)a.textContent=(act()[e.id]||0)+' / '+goalOf(e.id)+(e.hold?' sec':'');var m=$('sqm');if(m)m.textContent=cam.msg||(cam.on?'Camera chal raha hai.':'Camera band hai. Manual +1/-1 bhi use kar sakte ho.')}
+function checkGoal(e){setTimeout(function(){progress(S.lvl)},0);var g=goalOf(e.id);if((act()[e.id]||0)>=g&&!S.clr[T+e.id]){S.clr[T+e.id]=1;save();if(e.id==='sq')auto('squat','Squats');else sys('TARGET CLEAR',[e.n+': '+g+(e.hold?' sec':' reps'),'Quest complete'])}}
+function endSess(){
+ var e=curEx(),n=(act()[e.id]||0)-cam.s0;cam.s0=act()[e.id]||0;if(n<=0)return;
+ S.sess.push({d:T,id:e.id,n:n});if(S.sess.length>300)S.sess.shift();
+ var pr=S.pr.ex[e.id]||0,m=[e.n+': '+n+(e.hold?' sec':' reps')];
+ if(pr&&n>pr){m.push('NEW RECORD: pichhla best '+pr);S.bonus=(S.bonus||0)+30}
+ if(n>pr)S.pr.ex[e.id]=n;
+ save();sys('SESSION COMPLETE',m)}
+function step(e,a){
+ var up=e.rest==='hi',pg=up?e.hi-a:a-e.lo,D=e.hi-e.lo;
+ if(cam.ph==='rest'){
+  if(pg>=D){cam.ph='work';cam.mx=0}
+  else{cam.mx=Math.max(cam.mx,pg);if(pg<=0){if(cam.mx>.4*D){cam.msg='Half rep - poora '+(up?'neeche':'upar')+' jao';updSq()}cam.mx=0}}
+ }else if(pg<=0){
+  cam.ph='rest';cam.mx=0;var q=act();q[e.id]=(q[e.id]||0)+1;save();
+  cam.msg='Rep '+q[e.id]+' - sahi form';try{if(navigator.vibrate)navigator.vibrate(60)}catch(x){}
+  updSq();checkGoal(e)}}
+async function startCam(){
+ try{
+  if(!cam.pl){
+   cam.msg='Model load ho raha hai...';updSq();
+   if(!await packReady()){if(!navigator.onLine)throw 0;await getPack();if(!await packReady())throw 0}
+   var M=await import(await blobOf(PACK[0],'text/javascript'));
+   var F={wasmLoaderPath:await blobOf(PACK[1],'text/javascript'),wasmBinaryPath:await blobOf(PACK[2],'application/wasm')};
+   var mb=new Uint8Array(await (await (await caches.open(CN)).match(PACK[3])).arrayBuffer());
+   cam.pl=await M.PoseLandmarker.createFromOptions(F,{baseOptions:{modelAssetBuffer:mb},runningMode:'VIDEO',numPoses:1});
+  }
+  cam.st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:480,height:360},audio:false});
+  vid.srcObject=cam.st;await vid.play();
+  cam.on=true;cam.ph='rest';cam.mx=0;cam.ang=null;cam.hold=0;cam.tp=performance.now();cam.s0=act()[curEx().id]||0;
+  cam.msg='Phone sahi angle par rakho (Tutorial dekho).';render();loop()
+ }catch(e){cam.on=false;cam.msg='';sys('CAMERA ERROR',['Camera permission check karo. Pehli baar internet bhi chahiye.'],true);render()}}
+function stopCam(){
+ if(cam.on)endSess();
+ cam.on=false;cancelAnimationFrame(cam.raf);
+ if(cam.st)cam.st.getTracks().forEach(function(t){t.stop()});
+ vid.srcObject=null;cam.msg='';render()}
+function loop(){
+ if(!cam.on)return;
+ if(vid.readyState>=2&&vid.currentTime!==cam.lt){
+  cam.lt=vid.currentTime;
+  var e=curEx(),r=cam.pl.detectForVideo(vid,performance.now()),p=r.landmarks&&r.landmarks[0],q=null,bad=false,now=performance.now(),dt=(now-cam.tp)/1000;cam.tp=now;
+  if(p){
+   var m=meas(e.hold?{j:e.form}:e,p);
+   if(m){q=m.q;
+    if(e.hold){
+     if(m.a<160){bad=true;cam.msg='Kamar seedhi rakho';cam.hold=0}
+     else{cam.msg='Sahi posture - hold karo';if(dt<1){cam.hold+=dt;while(cam.hold>=1){cam.hold-=1;act()[e.id]=(act()[e.id]||0)+1;save();checkGoal(e)}}}
+     updSq()
+    }else{
+     if(e.form){var f=meas({j:e.form},p);if(f&&f.a<150){bad=true;cam.msg='Kamar seedhi rakho';cam.fbT=now;updSq()}}
+     cam.ang=cam.ang==null?m.a:cam.ang*.5+m.a*.5;step(e,cam.ang)}
+   }
+  }
+  draw(q,bad||now-cam.fbT<1500)
+ }
+ cam.raf=requestAnimationFrame(loop)}
+var selRun=null;
+function spent(){var t=0,k;for(k in S.st)t+=S.st[k];return t}
+function pts(l){return (l-1)*3-spent()}
+function wkIdx(){return Math.max(0,Math.floor(dayDiff(S.start,T)/7))}
+function fac(){return (S.auto?Math.min(3,1+0.15*wkIdx()):1)*S.diff}
+function goalOf(id){return Math.max(1,Math.round((S.base[id]||1)*fac()))}
+function goalKm(){return Math.max(0.5,Math.round(S.base.km*fac()*2)/2)}
+var TS=[null,[1,600],[3,1800],[5,2400],[8,3600],[10,3900]];
+var IT=[[2,'Rusty Dagger','Common','Pehla hathiyar. Safar yahin se shuru.'],[4,"Hunter's Gloves",'Common','Pakad majboot, iraade majboot.'],[6,'Iron Boots','Common','Lambi daud ke liye.'],[9,'Knight Killer','Rare','Tez aur khatarnak khanjar.'],[12,"Kasaka's Venom Fang",'Rare','Zehar ki dhaar.'],[16,'Orb of Avarice','Rare','Lalach ki chamak.'],[22,"Baruka's Dagger",'Epic','Do dhaar wali raftaar.'],[30,"Demon King's Dagger",'Legendary','Raja ka khanjar.'],[40,'Shadow Cloak','Legendary','Andhere mein chalne wala chola.'],[50,"Monarch's Crown",'Legendary','Sabse upar baithne ka haq.']];
+var IC={Common:'#8a97b3',Rare:'#43a8ff',Epic:'#a78bfa',Legendary:'#fb923c'};
+var SH=[[5,'Igris','Blood-Red Knight','Tumhara pehla saathi.'],[10,'Iron','Shield Soldier','Aage ki dhaal.'],[15,'Tank','Heavy Guard','Penalty Shield: har 7 din mein ek miss maaf.'],[20,'Tusk','Orc Shaman','Jadoo aur josh.'],[28,'Kaisel','Sky Wyvern','Aasmaan ka saathi.'],[38,'Beru','Ant King','Sabse wafadaar yodha.'],[50,'Bellion','Grand Marshal','Poori army ka senapati.']];
+var TT=[['first','First Steps','Pehli run poori karo',function(){return S.runs.length>=1}],['k5','5K Runner','Ek run mein 5 km',function(){return S.runs.some(function(r){return r.km>=5})}],['k10','10K Runner','Ek run mein 10 km',function(){return S.runs.some(function(r){return r.km>=10})}],['st7','Week Warrior','7 din ki streak',function(){return bestStreak()>=7}],['st30','Iron Will','30 din ki streak',function(){return bestStreak()>=30}],['sq100','Squat King','Ek din mein 100 squats',function(){return Object.keys(S.act).some(function(d){return (S.act[d].sq||0)>=100})}],['pu50','Push-up Beast','Ek din mein 50 push-ups',function(){return Object.keys(S.act).some(function(d){return (S.act[d].pu||0)>=50})}],['pl120','Plank Master','Ek din mein 120 sec plank',function(){return Object.keys(S.act).some(function(d){return (S.act[d].pl||0)>=120})}],['bossw','Gate Breaker','Pehla weekly boss harao',function(){return Object.keys(S.boss).length>=1}],['l10','Rising Hunter','Level 10',function(){return S.lvl>=10}]];
+var BN=['Goblin Warren','Ice Elf Cave','Red Gate','Double Dungeon','Demon Castle','Jeju Island Raid'];
+function dow(){return (new Date().getDay()+6)%7}
+function wkKey(){return bk(dow())}
+function bossT(){var f=fac();return{km:Math.max(1,Math.round(S.base.km*4*f*2)/2),reps:Math.round(40*f),n:BN[Math.floor(dayDiff('2026-01-05',wkKey())/7)%BN.length]}}
+function bossP(){var km=0,rp=0,i,a;for(i=0;i<=dow();i++){a=S.act[bk(i)]||{};km+=a.km||0;rp+=(a.sq||0)+(a.pu||0)+(a.cu||0)+(a.sp||0)+(a.cr||0)+(a.jj||0)}return{km:km,reps:rp}}
+function emQ(){if(!S.em[T]){var o=EX.filter(function(e){return !e.hold}),e=o[(+T.replace(/-/g,''))%o.length];S.em[T]={id:e.id,n:Math.max(3,Math.round(goalOf(e.id)*0.5)),d:false};save()}return S.em[T]}
+function progress(l,sl){
+ var ch=false;
+ IT.forEach(function(q){if(q[0]<=l&&S.inv.indexOf(q[1])<0){S.inv.push(q[1]);ch=true;if(!sl)sys('ITEM ACQUIRED',[q[1],q[2],q[3]])}});
+ SH.forEach(function(q){var id=q[1].toLowerCase();if(q[0]<=l&&S.sh.indexOf(id)<0){S.sh.push(id);ch=true;if(!sl)sys('SHADOW EXTRACTION',[q[1]+' - '+q[2],'Ab aapki army mein hai'])}});
+ S.rew.forEach(function(q){if(!q.d&&q.l<=l){q.d=1;ch=true;if(!sl)sys('REWARD UNLOCKED',[q.t])}});
+ TT.forEach(function(q){if(S.tt.indexOf(q[0])<0&&q[3]()){S.tt.push(q[0]);ch=true;if(!sl)sys('TITLE UNLOCKED',[q[1]])}});
+ if(!sl){
+  var t=bossT(),p=bossP(),k=wkKey();
+  if(!S.boss[k]&&p.km>=t.km&&p.reps>=t.reps){S.boss[k]=1;S.bonus=(S.bonus||0)+150;ch=true;sys('BOSS DEFEATED',[t.n,'+150 XP'])}
+  if(S.wake.on&&!S.wq[T]&&(act().sq||0)>=10){S.wq[T]=1;S.bonus=(S.bonus||0)+20;ch=true;sys('WAKE QUEST CLEAR',['10 squats poore','+20 XP'])}
+ }
+ if(ch)save()}
+function shadowSay(){if(!S.sh.length)return null;var n=S.sh[dayDiff('2026-01-01',T)%S.sh.length],q=SH.filter(function(x){return x[1].toLowerCase()===n})[0],p=hp(T);return[q[1],p>=1?'Aaj ki quest clear. Shaandar, Monarch.':p>=.5?'Aadha raasta paar. Ruko mat, Monarch.':'Uthiye Monarch. Abhi bahut kaam baaki hai.']}
+var fr={on:false,end:0,min:0,iv:null};
+function fl(){var t=Math.max(0,fr.end-Date.now());return pad(Math.floor(t/60000))+':'+pad(Math.floor(t/1000)%60)}
+function tickFocus(){var left=fr.end-Date.now();
+ if(left<=0){clearInterval(fr.iv);fr.on=false;S.focus[T]=(S.focus[T]||0)+fr.min;S.bonus=(S.bonus||0)+fr.min;save();sys('RAID CLEAR',['Focus '+fr.min+' min poora','+'+fr.min+' XP']);render();return}
+ var e=$('ftm');if(e)e.textContent=fl()}
+function startFocus(m){fr.on=true;fr.min=m;fr.end=Date.now()+m*60000;clearInterval(fr.iv);fr.iv=setInterval(tickFocus,1000);render()}
+function stopFocus(){clearInterval(fr.iv);fr.on=false;render()}
+function simp(P){if(!P)return[];if(P.length<=400)return P.slice();var k=Math.ceil(P.length/400),o=P.filter(function(_,i){return i%k===0});o.push(P[P.length-1]);return o}
+function drawPath(cv,P){
+ var w=cv.width=600,hh=cv.height=360,c=cv.getContext('2d');c.fillStyle='#04102b';c.fillRect(0,0,w,hh);
+ if(!P||P.length<2){c.fillStyle='#7089b8';c.font='22px sans-serif';c.fillText('Route yahan dikhega (GPS run ke baad)',28,hh/2);return}
+ var la=P.map(function(p){return p[0]}),lo=P.map(function(p){return p[1]}),a0=Math.min.apply(null,la),a1=Math.max.apply(null,la),o0=Math.min.apply(null,lo),o1=Math.max.apply(null,lo);
+ var kx=Math.cos((a0+a1)/2*Math.PI/180),sw=Math.max((o1-o0)*kx,1e-5),sh=Math.max(a1-a0,1e-5),sc=Math.min((w-70)/sw,(hh-70)/sh),ox=(w-sw*sc)/2,oy=(hh-sh*sc)/2;
+ function X(p){return ox+(p[1]-o0)*kx*sc}function Y(p){return hh-oy-(p[0]-a0)*sc}
+ c.strokeStyle='#43a8ff';c.lineWidth=5;c.lineJoin='round';c.shadowColor='#43a8ff';c.shadowBlur=12;c.beginPath();
+ P.forEach(function(p,i){if(i)c.lineTo(X(p),Y(p));else c.moveTo(X(p),Y(p))});c.stroke();c.shadowBlur=0;
+ c.fillStyle='#7dffb2';c.beginPath();c.arc(X(P[0]),Y(P[0]),9,0,7);c.fill();
+ c.fillStyle='#ff5d7a';c.beginPath();c.arc(X(P[P.length-1]),Y(P[P.length-1]),9,0,7);c.fill()}
+function trow(label,on,cb){var r=h('div','lb'),b=h('button','b',on?'ON':'OFF');r.appendChild(h('span','',label));b.onclick=cb;r.appendChild(b);return r}
+var GUIDE=[['Daily quest','Roz habits tick karo. 70% se zyada = din ki streak. 50% se kam = -30 XP penalty.'],['Priority quests','Aaj ke sirf 3 sabse zaroori kaam. Poora karne par +15 XP.'],['Routine aur alarm','Routine tab mein fixed time blocks banao. Wake alarm lagao, aur chaho to har block ka reminder bhi.'],['Running','Train tab mein Run shuru karo. GPS se distance, pace aur route (path) save hota hai. Screen off karke bhi chalta hai. History mein run par tap karo to uska route dikhega.'],['Exercise camera','Exercise chuno, Tutorial dekho, phir Camera shuru karo. Phone sahi angle par rakho. Camera rep ginta hai aur posture galat ho to laal warning deta hai. Count galat ho to -1 / +1 se theek karo.'],['Targets','Shuruat beginner level se hoti hai. Har hafte target ~15% badhta hai. Settings mein difficulty badal sakte ho ya auto-increase band kar sakte ho.'],['XP, level, stats','Quests, run aur exercise se XP milta hai. Har level par 3 stat points milte hain. Hunter tab mein baanto. Har point +0.5% XP deta hai.'],['Rank','E se S tak. Rank ke liye XP + streak chahiye, aur ek Promotion Test run pass karni padti hai.'],['Items aur Shadow Army','Level badhne par items milte hain aur shadows army mein judte hain. Tank shadow har 7 din mein ek penalty maaf karta hai.'],['Weekly Boss','Har hafte ek dungeon boss. Run km aur reps dono poore karo to boss haarta hai (+150 XP).'],['Emergency, Wake, Focus','Emergency quest roz ek (+25 XP). Wake quest: alarm ke baad 10 squats (+20 XP). Focus raid: timer chalao, har minute +1 XP.'],['Backup','More tab mein Backup text copy karke Notes ya WhatsApp par save kar lo. Phone badalne par Restore se wapas aa jata hai.']];
+function render(){
+ var x=xp(),l=lv(x),base=l>1?40*(l-1)*(l-1):0,top=40*l*l,ri=rkIdx(x,bestStreak());
+ if(ri>S.rank){var nr=S.rank+1;if(S.passed[nr]){S.rank=nr;save();sys('RANK UP!',[RK[nr].n+'-Rank Hunter ban gaye','Shabaash, Hunter.'])}else if(S.pnote!==nr){S.pnote=nr;save();sys('PROMOTION TEST',[RK[nr].n+'-Rank ka test unlock hua','Hunter tab dekho'])}}
+ if(l>S.lvl)sys('LEVEL UP!',['Ab aap Level '+l+' ho gaye','Rank: '+rk(l)]);
+ if(l!==S.lvl){S.lvl=l;save()}
+ progress(l);
+ var A=$('app');A.innerHTML='';
+ Array.prototype.forEach.call(document.querySelectorAll('nav button'),function(b){b.className=b.getAttribute('data-t')===tab?'on':''});
+ var c=RC[rk(l)],p=hp(T);
+ var w=h('section','w'),hd=h('div','hd'),bd=h('div','rk',rk(l));
+ bd.style.color=c;bd.style.borderColor=c;bd.style.boxShadow='0 0 14px '+c;
+ var inf=h('div');inf.style.flex='1';
+ inf.appendChild(h('div','nm',S.name));
+ inf.appendChild(h('div','sm','Level '+l+'  |  '+rk(l)+'-Rank Hunter'));
+ var bar=h('div','bar'),fi=h('i');fi.style.width=Math.min(100,(x-base)/(top-base)*100)+'%';bar.appendChild(fi);inf.appendChild(bar);
+ inf.appendChild(h('div','sm','XP '+(x-base)+' / '+(top-base)));
+ if(p===1)inf.appendChild(h('div','clr','[ DAILY QUEST CLEAR ]'));
+ hd.appendChild(bd);hd.appendChild(inf);w.appendChild(hd);A.appendChild(w);
+
+ if(S.msg){
+  var m=h('section','w m'+(/PENALTY/.test(S.msg)?' pen':'')),t=h('div','t');
+  t.appendChild(h('span','','[ SYSTEM ]'));m.appendChild(t);
+  var mb=h('div','r');mb.appendChild(h('div','n',S.msg));
+  var mx=h('button','x','×');mx.setAttribute('aria-label','Band karo');
+  mx.onclick=function(){S.msg='';save();render()};mb.appendChild(mx);m.appendChild(mb);A.appendChild(m)}
+
+ if(tab==='q'){
+  var sd=shadowSay();if(sd){var sdw=win('SHADOW',sd[0]);sdw.appendChild(h('div','em',sd[1]));A.appendChild(sdw)}
+  var bt=bossT(),bpv=bossP(),hpv=Math.max(0,Math.round(100-(50*Math.min(1,bpv.km/bt.km)+50*Math.min(1,bpv.reps/bt.reps)))),bw=win('WEEKLY BOSS',bt.n),bbx=h('div');
+  bbx.style.padding='12px';bbx.appendChild(h('div','sm','HP '+hpv+'%  |  Run '+bpv.km.toFixed(1)+'/'+bt.km+' km  |  Reps '+bpv.reps+'/'+bt.reps+(S.boss[wkKey()]?'  |  DEFEATED':'')));
+  var bbar=h('div','bar'),bf=h('i');bf.style.width=hpv+'%';bf.style.background='linear-gradient(90deg,#ff5d7a,#8b5cf6)';bbar.appendChild(bf);bbx.appendChild(bbar);bw.appendChild(bbx);A.appendChild(bw);
+  var em=emQ(),emE=EX.filter(function(e){return e.id===em.id})[0],emw=win('EMERGENCY QUEST','+25 XP');
+  emw.appendChild(row(em.d,emE.n+' x '+em.n,'Aaj kabhi bhi karo (camera ya manual)',function(){em.d=!em.d;S.bonus=(S.bonus||0)+(em.d?25:-25);save();render();if(em.d)sys('EMERGENCY CLEAR',[emE.n+' x '+em.n,'+25 XP'])}));A.appendChild(emw);
+  if(S.wake.on){var wqw=win('WAKE QUEST','+20 XP');wqw.appendChild(row(!!S.wq[T],'10 squats',(act().sq||0)+'/10 - alarm ke baad',function(){}));A.appendChild(wqw)}
+  var ts=S.tasks[T]||[],tw=win('PRIORITY QUESTS','+15 XP');
+  if(!ts.length)tw.appendChild(h('div','em','Aaj ke 3 sabse zaroori kaam chuno.'));
+  ts.forEach(function(k,i){tw.appendChild(row(k.d,k.t,'',function(){k.d=!k.d;save();render();if(k.d)sys('QUEST COMPLETE',[k.t,'+15 XP'])},function(){ts.splice(i,1);S.tasks[T]=ts;save();render()}))});
+  tw.appendChild(addBox('Naya kaam likho',function(v){
+   if(ts.length>=3){S.msg='Sirf 3 priority quests allowed. Pehle koi pura karo ya hatao.';save();render();return}
+   ts.push({t:v,d:false});S.tasks[T]=ts;save();render();sys('NEW QUEST ARRIVED',[v,'Poora karo, Hunter.'])}));
+  A.appendChild(tw);
+  var g=G(T),dn=S.habits.filter(function(q){return g.h.indexOf(q.id)>=0}).length;
+  var hw=win('DAILY QUEST',dn+'/'+S.habits.length+'  +10 XP');
+  S.habits.forEach(function(q){
+   var s=hStreak(q.id);
+   hw.appendChild(row(g.h.indexOf(q.id)>=0,q.n,s?s+' din lagatar':'Aaj shuru karo',function(){tog(W(T).h,q.id);save();render();if(G(T).h.indexOf(q.id)>=0)sys('QUEST COMPLETE',[q.n,'+10 XP'])},function(){
+    if(confirm('"'+q.n+'" hatayein?')){S.habits=S.habits.filter(function(z){return z.id!==q.id});save();render()}}))});
+  hw.appendChild(addBox('Nayi habit jodo',function(v){S.habits.push({id:'h'+Date.now(),n:v});save();render()}));
+  A.appendChild(hw);
+  var fw=win('FOCUS RAID','+1 XP / min'),fb=h('div');fb.style.padding='12px';
+  if(fr.on){var ft2=h('div','big',fl());ft2.id='ftm';fb.appendChild(ft2);var fs=h('button','b dg','Raid chhodo');fs.style.width='100%';fs.onclick=stopFocus;fb.appendChild(fs)}
+  else{var fm=h('div');fm.style.cssText='display:flex;gap:8px';[15,25,50].forEach(function(m){var b=h('button','b',m+' min');b.style.flex='1';b.onclick=function(){startFocus(m)};fm.appendChild(b)});fb.appendChild(fm);fb.appendChild(h('div','sm','Aaj focus: '+(S.focus[T]||0)+' min'))}
+  fw.appendChild(fb);A.appendChild(fw);
+ }
+
+ if(tab==='r'){
+  S.routine.sort(function(a,b){return a.t<b.t?-1:a.t>b.t?1:0});
+  var now=pad(new Date().getHours())+':'+pad(new Date().getMinutes()),cur=-1,nx=-1;
+  S.routine.forEach(function(q,i){if(q.t<=now)cur=i;else if(nx<0)nx=i});
+  var rg=G(T),rd=S.routine.filter(function(q){return rg.r.indexOf(q.id)>=0}).length;
+  var rw=win('FIXED ROUTINE',rd+'/'+S.routine.length+'  +5 XP');
+  if(!S.routine.length)rw.appendChild(h('div','em','Routine khali hai. Neeche se time ke saath jodo.'));
+  S.routine.forEach(function(q,i){
+   rw.appendChild(row(rg.r.indexOf(q.id)>=0,q.n,i===cur?'Abhi ka time block':i===nx?'Agla block':'',function(){tog(W(T).r,q.id);save();render();if(G(T).r.indexOf(q.id)>=0)sys('ROUTINE CLEAR',[q.n,'+5 XP'])},function(){
+    if(confirm('"'+q.n+'" hatayein?')){S.routine=S.routine.filter(function(z){return z.id!==q.id});save();render();if(S.wake.rem)syncAlarms()}},h('div','tm',q.t)))});
+  rw.appendChild(addBox('Naya routine block',function(v,t){S.routine.push({id:'r'+Date.now(),t:t||'12:00',n:v});save();render();if(S.wake.rem)syncAlarms()},true));
+  A.appendChild(rw);
+  var aw=win('WAKE ALARM',S.wake.on?'ON':'OFF'),ab=h('div','add'),at=h('input');
+  at.type='time';at.value=S.wake.t;
+  at.onchange=function(){S.wake.t=at.value||'05:30';save();if(S.wake.on)syncAlarms()};
+  var abt=h('button','b',S.wake.on?'Alarm band karo':'Alarm lagao');
+  abt.onclick=async function(){
+   if(!LN()){sys('INFO',['Alarm sirf installed app mein chalta hai.'],true);return}
+   S.wake.on=!S.wake.on;S.wake.t=at.value||S.wake.t;save();
+   var ok=await syncAlarms();if(!ok)S.wake.on=false;save();render();
+   if(S.wake.on&&ok)sys('ALARM SET',['Roz '+S.wake.t+' baje'])};
+  ab.appendChild(at);ab.appendChild(abt);aw.appendChild(ab);
+  var rr=h('div','lb');rr.appendChild(h('span','','Har routine block par reminder'));
+  var rt=h('button','b',S.wake.rem?'ON':'OFF');
+  rt.onclick=async function(){
+   if(!LN()){sys('INFO',['Reminder sirf installed app mein chalte hain.'],true);return}
+   S.wake.rem=!S.wake.rem;save();await syncAlarms();render()};
+  rr.appendChild(rt);aw.appendChild(rr);A.appendChild(aw);
+  A.appendChild(h('div','sm','Routine har roz wahi rehta hai. Tick roz reset hote hain.'));
+ }
+
+ if(tab==='t'){
+  var rw2=win('RUN TRACKER','GPS'),rb=h('div');rb.style.padding='12px';
+  var bg=h('div','big');bg.id='rkm';rb.appendChild(bg);
+  var ri=h('div','sm');ri.id='rinf';ri.style.textAlign='center';rb.appendChild(ri);
+  var rbt=h('button','b',run.on?'Run band karo':'Run shuru karo');rbt.style.width='100%';rbt.onclick=run.on?stopRun:startRun;rb.appendChild(rbt);
+  rw2.appendChild(rb);A.appendChild(rw2);
+  var ex=curEx(),sw2=win('EXERCISE COUNTER','camera'),sb=h('div');sb.style.padding='12px';
+  var pl=h('div','pills');pl.style.paddingBottom='10px';
+  EX.forEach(function(e,i){var bt=h('button','pill'+(i===cam.sel?' on':''),e.n);
+   bt.onclick=function(){if(cam.on)endSess();cam.sel=i;S.sel=i;save();cam.ph='rest';cam.mx=0;cam.ang=null;cam.hold=0;cam.s0=act()[e.id]||0;cam.msg='';render()};pl.appendChild(bt)});
+  sb.appendChild(pl);
+  if(cam.on){sb.appendChild(wrap);vid.play().catch(function(){})}
+  var sn=h('div','big');sn.id='sqn';sb.appendChild(sn);
+  var sm2=h('div','sm');sm2.id='sqm';sm2.style.textAlign='center';sb.appendChild(sm2);
+  var pd=h('div','sm');pd.id='pk';pd.style.textAlign='center';sb.appendChild(pd);
+  var cb=h('button','b',cam.on?'Camera band karo':'Camera shuru karo');cb.style.width='100%';cb.onclick=cam.on?stopCam:startCam;sb.appendChild(cb);
+  var mr=h('div');mr.style.cssText='display:flex;gap:8px;margin-top:8px';
+  var pm=h('button','b','-1'),pp=h('button','b','+1');pm.style.flex=pp.style.flex='1';
+  pm.onclick=function(){var e=curEx(),q=act();q[e.id]=Math.max(0,(q[e.id]||0)-1);save();updSq()};
+  pp.onclick=function(){var e=curEx(),q=act();q[e.id]=(q[e.id]||0)+1;save();updSq();checkGoal(e)};
+  mr.appendChild(pm);mr.appendChild(pp);sb.appendChild(mr);
+  var tt=h('button','b',cam.tut?'Tutorial band karo':'Tutorial dekho: '+ex.n);tt.style.cssText='width:100%;margin-top:8px;background:none;border:1px solid var(--ac);color:var(--ac)';
+  tt.onclick=function(){cam.tut=!cam.tut;render()};sb.appendChild(tt);
+  if(cam.tut)ex.tip.forEach(function(t,i){var d=h('div','sm',(i+1)+'. '+t);d.style.color='var(--tx)';sb.appendChild(d)});
+  sw2.appendChild(sb);A.appendChild(sw2);
+  var hw2=win('RUN HISTORY','pichhli 10 runs'),R=S.runs.slice(-10).reverse(),good=S.runs.filter(function(r){return r.km>=1});
+  var wk=function(a,b){var t=0,nw=Date.now();S.runs.forEach(function(r){var ag=(nw-r.t)/864e5;if(ag>=a&&ag<b)t+=r.km});return t};
+  var w1=wk(0,7),w0=wk(7,14),bp=good.length?Math.min.apply(null,good.map(function(r){return pc(r.km,r.sec)})):0,lg=S.runs.length?Math.max.apply(null,S.runs.map(function(r){return r.km})):0;
+  var sr=h('div','em');sr.style.whiteSpace='pre-line';
+  sr.textContent='Is hafte: '+w1.toFixed(1)+' km (pichhle hafte '+w0.toFixed(1)+' km)'+(w1>w0&&w0>0?'  ▲':'')+'\nBest pace: '+fp(bp)+' /km\nSabse lambi run: '+lg.toFixed(2)+' km\nSquats ka best din: '+bestSq();
+  hw2.appendChild(sr);
+  var tr=good.slice(-8);
+  if(tr.length>1){var ps=tr.map(function(r){return pc(r.km,r.sec)}),pmx=Math.max.apply(null,ps),pmn=Math.min.apply(null,ps),ch2=h('div','ch');
+   ps.forEach(function(q){var c2=h('div'),f2=h('i');f2.style.height=(pmx===pmn?60:20+80*(pmx-q)/(pmx-pmn))+'%';c2.appendChild(f2);ch2.appendChild(c2)});
+   hw2.appendChild(ch2);var ct=h('div','sm','Lambi bar = tez pace (pichhli runs)');ct.style.padding='0 12px 8px';hw2.appendChild(ct)}
+  if(!R.length)hw2.appendChild(h('div','em','Abhi tak koi run record nahi hui.'));
+  R.forEach(function(r,i){
+   var older=S.runs.slice(0,S.runs.length-1-i).filter(function(z){return z.km>=1}),pv=older.length?older[older.length-1]:null,q=pc(r.km,r.sec);
+   var rw4=h('div','r'),nn=h('div','n');
+   nn.appendChild(h('span','',r.d.slice(5)+'   '+r.km.toFixed(2)+' km'));
+   nn.appendChild(h('small','',ft(r.sec)+'  |  '+fp(q)+' /km  |  '+(r.km/(r.sec/3600)).toFixed(1)+' km/h'));
+   rw4.appendChild(nn);
+   var tag='',col='#7dffb2';
+   if(r.km>=1&&q===bp){tag='★ PB'}
+   else if(r.km>=1&&pv){var dl=(pc(pv.km,pv.sec)-q)*60;if(Math.abs(dl)>=1){tag=(dl>0?'▲ ':'▼ ')+Math.round(Math.abs(dl))+'s';if(dl<0)col='#ff5d7a'}}
+   if(tag){var tg=h('div','',tag);tg.style.cssText='font-weight:700;font-size:13px;flex:none;color:'+col;rw4.appendChild(tg)}
+   rw4.style.cursor='pointer';rw4.onclick=function(){selRun=r;render()};hw2.appendChild(rw4)});
+  A.appendChild(hw2);
+  var rp=run.on?run.path:(selRun&&selRun.p&&selRun.p.length>1?selRun.p:(S.runs.filter(function(r){return r.p&&r.p.length>1}).pop()||{}).p),rtw=win('ROUTE',run.on?'live':(selRun?selRun.d:'last run')),cvr=document.createElement('canvas');
+  cvr.id='rtc';cvr.style.cssText='width:100%;display:block';drawPath(cvr,rp);rtw.appendChild(cvr);A.appendChild(rtw);
+  var ew=win('EXERCISE RECORDS','aaj | total | best');
+  EX.forEach(function(e){var tot=0,d;for(d in S.act)tot+=S.act[d][e.id]||0;
+   var r5=h('div','r'),n=h('div','n');n.appendChild(h('span','',e.n));n.appendChild(h('small','','Total '+tot+'  |  Best session '+((S.pr.ex||{})[e.id]||0)));r5.appendChild(n);
+   var t=h('div','tm',String(act()[e.id]||0));t.style.width='auto';r5.appendChild(t);ew.appendChild(r5)});
+  A.appendChild(ew);
+  var gw=win('TARGETS','beginner se shuru'),g1=h('div','lb'),gk=h('input');
+  gk.type='number';gk.step='0.5';gk.value=S.base.km;gk.onchange=function(){S.base.km=Math.max(0.5,+gk.value||1);save();updRun()};
+  g1.appendChild(h('span','','Running km (aaj: '+goalKm()+')'));g1.appendChild(gk);gw.appendChild(g1);
+  EX.forEach(function(e){var g=h('div','lb'),gi=h('input');gi.type='number';gi.value=S.base[e.id];
+   gi.onchange=function(){S.base[e.id]=Math.max(1,+gi.value||e.def);save();updSq()};
+   g.appendChild(h('span','',e.n+' (aaj: '+goalOf(e.id)+(e.hold?' sec':'')+')'));g.appendChild(gi);gw.appendChild(g)});
+  gw.appendChild(h('div','em','Base target har hafte ~15% badhta hai. Settings mein badal sakte ho.'));A.appendChild(gw);
+  A.appendChild(h('div','sm','Target poora hote hi quest apne aap complete ho jayegi. Camera se rep count aur posture check hota hai. Installed app mein screen off karke bhi run track hota hai.'));
+  updRun();updSq();updPk();
+ }
+
+ if(tab==='m'){
+  var sg=win('SETTINGS'),d1=h('div','lb'),dp=h('div','pills');
+  d1.appendChild(h('span','','Difficulty'));
+  [['Easy',.7],['Normal',1],['Hard',1.3]].forEach(function(q){var b=h('button','pill'+(S.diff===q[1]?' on':''),q[0]);b.onclick=function(){S.diff=q[1];save();render()};dp.appendChild(b)});
+  d1.appendChild(dp);sg.appendChild(d1);
+  sg.appendChild(trow('Targets har hafte badhein',S.auto,function(){S.auto=!S.auto;save();render()}));
+  sg.appendChild(trow('Sound (chime)',S.snd!==false,function(){S.snd=S.snd===false;save();render()}));
+  sg.appendChild(h('div','em','Abhi target multiplier: x'+fac().toFixed(2)+'  (hafta '+(wkIdx()+1)+')'));
+  A.appendChild(sg);
+  var rwx=win('REWARDS','level par inaam');
+  if(!S.rew.length)rwx.appendChild(h('div','em','Apna inaam likho, jaise Level 10 par movie. Level aate hi unlock hoga.'));
+  S.rew.forEach(function(q,i){rwx.appendChild(row(!!q.d,'Level '+q.l+': '+q.t,q.d?'Unlocked':'Locked',function(){},function(){S.rew.splice(i,1);save();render()}))});
+  var rb2=h('div','add'),rl=h('input'),rt2=h('input'),ra=h('button','b','Add');
+  rl.type='number';rl.placeholder='Lv';rl.style.cssText='flex:none;width:70px';rt2.type='text';rt2.placeholder='Inaam (jaise: movie)';rt2.maxLength=40;
+  ra.onclick=function(){var v=rt2.value.trim(),n0=+rl.value;if(!v||n0<2)return;S.rew.push({l:n0,t:v,d:0});save();render()};
+  rb2.appendChild(rl);rb2.appendChild(rt2);rb2.appendChild(ra);rwx.appendChild(rb2);A.appendChild(rwx);
+  var bkw=win('BACKUP','data bachao'),bkb=h('div');bkb.style.padding='12px';
+  var ta=document.createElement('textarea');ta.value=JSON.stringify(S);bkb.appendChild(ta);
+  var br=h('div');br.style.cssText='display:flex;gap:8px;margin-top:8px';
+  var bc=h('button','b','Copy'),bs=h('button','b dg','Restore');bc.style.flex=bs.style.flex='1';
+  bc.onclick=function(){try{ta.select();if(navigator.clipboard)navigator.clipboard.writeText(ta.value);else document.execCommand('copy');sys('BACKUP COPY',['Text copy ho gaya. Notes mein save karo.'])}catch(e){sys('COPY ERROR',['Text ko khud select karke copy karo.'],true)}};
+  bs.onclick=function(){try{var o=JSON.parse(ta.value);if(!o||!o.habits)throw 0;if(confirm('Is backup se data replace hoga. Pakka?')){localStorage.setItem(K,ta.value);location.reload()}}catch(e){sys('RESTORE ERROR',['Backup text galat hai.'],true)}};
+  br.appendChild(bc);br.appendChild(bs);bkb.appendChild(br);bkw.appendChild(bkb);A.appendChild(bkw);
+  var gdw=win('USER GUIDE');
+  GUIDE.forEach(function(q){var rg=h('div','r'),n=h('div','n');n.appendChild(h('span','',q[0]));n.appendChild(h('small','',q[1]));rg.appendChild(n);gdw.appendChild(rg)});
+  A.appendChild(gdw);
+ }
+
+ if(tab==='s'){
+  var sw=win('STATUS WINDOW'),st=h('div','st');
+  [[x,'Total XP'],[l,'Level'],[rk(l)+'-Rank','Rank'],[dayStreak(),'Din ki streak'],[Math.round(p*100)+'%','Aaj ka progress'],[Object.keys(S.pen).length,'Penalties']].forEach(function(a){
+   var d=h('div');d.appendChild(h('b','',String(a[0])));d.appendChild(h('span','',a[1]));st.appendChild(d)});
+  sw.appendChild(st);A.appendChild(sw);
+  var nx2=RK[S.rank+1],rpw=win('RANK PROGRESS',rk()+'-Rank'),rpb=h('div','em'),bsx=bestStreak();
+  rpb.style.whiteSpace='pre-line';
+  rpb.textContent=(nx2?'Agla rank: '+nx2.n+'\nXP: '+x+' / '+nx2.x+'\nBest streak: '+bsx+' / '+nx2.s+' din (roz 70% habits)':'Aap S-Rank Hunter ho. Sabse upar.')+'\n\nRank ki shartein:\n'+RK.map(function(k){return k.n+'-Rank: '+k.x+' XP + '+k.s+' din streak'}).join('\n');
+  rpw.appendChild(rpb);A.appendChild(rpw);
+  var tgt=S.rank+1,TSx=TS[tgt];
+  if(TSx&&rkIdx(x,bestStreak())>S.rank){var pw=win('PROMOTION TEST',RK[tgt].n+'-Rank'),pe=h('div','em');pe.textContent=S.passed[tgt]?'Test pass! Rank apne aap badh jayega.':'Ek run mein '+TSx[0]+' km, '+Math.round(TSx[1]/60)+' minute ke andar poora karo (Train tab).';pw.appendChild(pe);A.appendChild(pw)}
+  var NM={str:'STR',agi:'AGI',vit:'VIT',int:'INT',sen:'SENSE'},DS={str:'Push-up aur press ka power',agi:'Running speed',vit:'Sehat aur neend',int:'Focus aur padhai',sen:'Posture aur awareness'},stw=win('STATS','Points: '+pts(l));
+  Object.keys(NM).forEach(function(k){var r7=h('div','r'),n=h('div','n'),b=h('button','b','+');n.appendChild(h('span','',NM[k]+'   '+S.st[k]));n.appendChild(h('small','',DS[k]));r7.appendChild(n);
+   b.style.opacity=pts(l)>0?1:.35;b.onclick=function(){if(pts(l)>0){S.st[k]++;save();render()}};r7.appendChild(b);stw.appendChild(r7)});
+  stw.appendChild(h('div','em','Har stat point = +0.5% XP. Har level par 3 points.'));A.appendChild(stw);
+  var shw=win('SHADOW ARMY',S.sh.length+'/'+SH.length);
+  SH.forEach(function(q){var on=S.sh.indexOf(q[1].toLowerCase())>=0,r8=h('div','r'+(on?'':' lk')),n=h('div','n');n.appendChild(h('span','',on?q[1]+' - '+q[2]:'???'));n.appendChild(h('small','',on?q[3]:'Level '+q[0]+' par unlock'));r8.appendChild(n);shw.appendChild(r8)});
+  A.appendChild(shw);
+  var inw=win('INVENTORY',S.inv.length+'/'+IT.length);
+  IT.forEach(function(q){var on=S.inv.indexOf(q[1])>=0,r9=h('div','r'+(on?'':' lk')),n=h('div','n'),sp=h('span','',on?q[1]:'???');if(on)sp.style.color=IC[q[2]];n.appendChild(sp);n.appendChild(h('small','',on?q[2]+' - '+q[3]:'Level '+q[0]+' par milega'));r9.appendChild(n);inw.appendChild(r9)});
+  A.appendChild(inw);
+  var ttw=win('TITLES',S.tt.length+'/'+TT.length);
+  TT.forEach(function(q){var on=S.tt.indexOf(q[0])>=0,ra=h('div','r'+(on?'':' lk')),n=h('div','n');n.appendChild(h('span','',on?q[1]:'???'));n.appendChild(h('small','',q[2]));ra.appendChild(n);ttw.appendChild(ra)});
+  A.appendChild(ttw);
+  var cw=win('PICHHLE 7 DIN','habits %'),ch=h('div','ch');
+  for(var k=6;k>=0;k--){var col=h('div'),f=h('i');f.style.height=Math.round(hp(bk(k))*100)+'%';col.appendChild(f);ch.appendChild(col)}
+  cw.appendChild(ch);A.appendChild(cw);
+  var nw=win('PLAYER'),nb=h('div','add'),ni=h('input');
+  ni.type='text';ni.value=S.name;ni.maxLength=20;
+  ni.onchange=function(){S.name=ni.value.trim()||'Hunter';save();render()};
+  nb.appendChild(ni);nw.appendChild(nb);
+  var rb=h('div','add'),rs=h('button','b dg','Sab reset karo');
+  rs.onclick=function(){if(confirm('Saara data delete ho jayega. Pakka?')){try{localStorage.removeItem(K)}catch(e){}location.reload()}};
+  rb.appendChild(rs);nw.appendChild(rb);A.appendChild(nw);
+ }
+}
+Array.prototype.forEach.call(document.querySelectorAll('nav button'),function(b){b.onclick=function(){tab=b.getAttribute('data-t');if(tab!=='t'&&cam.on)stopCam();else render();window.scrollTo(0,0)}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&ds(new Date())!==T)location.reload()});
+$('ov').onclick=function(){clearTimeout(sys.t);nextSys()};
+if(!S.v4){S.v4=1;S.runs=S.runs||[];S.cur=null;S.lvl=lv(xp());S.rank=rkIdx(xp(),bestStreak())}
+if(S.cur&&S.cur.km>=0.05){var rc=S.cur;S.cur=null;S.runs.push({d:ds(new Date(rc.t0)),t:rc.t0,km:+rc.km.toFixed(3),sec:Math.round((rc.last-rc.t0)/1000),p:rc.p||[]});save()}else if(S.cur){S.cur=null;save()}
+if(!S.g5){S.g5=1;progress(lv(xp()),true)}
+penalty();render();if(S.wake.on||S.wake.rem)syncAlarms();
+if(navigator.onLine&&window.caches)packReady().then(function(ok){if(ok){pk.st='AI pack ready (offline chalega)';updPk()}else getPack()});
+})();
+</script>
+</body>
+</html>
